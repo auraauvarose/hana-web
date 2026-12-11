@@ -21,16 +21,21 @@ const FEATURES = [
   },
   {
     key: "d",
+    title: "Musik di voice channel",
+    desc: "Hana masuk ke voice dan memutar lagu dari judul atau tautan YouTube, SoundCloud, Spotify, dan radio — lengkap dengan antrean, /skip, dan /stop.",
+  },
+  {
+    key: "e",
     title: "Catatan suara",
     desc: "Balasan bisa diubah menjadi berkas mp3 bersuara Indonesia, lalu dimatikan per pengguna lewat /stop-voice.",
   },
   {
-    key: "e",
+    key: "f",
     title: "Kepribadian per server",
     desc: "Tsundere, yandere, atau deredere. Satu server memilih satu gaya lewat /kepribadian.",
   },
   {
-    key: "f",
+    key: "g",
     title: "Otak yang bisa diganti",
     desc: "/model memilih model bahasa untuk server. Cadangan otomatis kalau penyedia sedang sibuk.",
   },
@@ -43,6 +48,11 @@ const COMMANDS = [
   ["/model", "Memilih model bahasa yang dipakai server ini."],
   ["/type-voice", "Memilih mesin suara: Google Free, Google Pro, atau ElevenLabs."],
   ["/stop-voice", "Mematikan balasan suara untuk diri sendiri."],
+  ["/join", "Memasukkan Hana ke voice channel tempat kamu berada."],
+  ["/play", "Memutar lagu dari judul atau tautan; bisa menambah ke antrean."],
+  ["/skip", "Melewati lagu yang sedang diputar."],
+  ["/stop", "Menghentikan lagu dan membersihkan antrean."],
+  ["/leave", "Mengeluarkan Hana dari voice channel."],
   ["/help", "Melihat daftar perintah dari dalam Discord."],
 ];
 
@@ -84,7 +94,7 @@ const FAQ = [
   ],
   [
     "Apa batasannya?",
-    "Kualitas dan kecepatan jawaban bergantung pada model cloud yang sedang dipakai; saat penyedia lambat, bot mencoba cadangan. Gambar dibuat 1024×1024 dan suara dikirim sebagai berkas mp3.",
+    "Kualitas dan kecepatan jawaban bergantung pada model cloud yang sedang dipakai; saat penyedia lambat, bot mencoba cadangan. Gambar dibuat 1024×1024 dan suara dikirim sebagai berkas mp3. Musik bergantung pada ketersediaan sumber: kalau YouTube sedang membatasi, Hana beralih ke SoundCloud.",
   ],
 ];
 
@@ -142,7 +152,7 @@ export function Home({ service }: { service: ServiceStatus | null }) {
             <span className="hero-line"><span>di servermu.</span></span>
           </h1>
           <p className="hero-deck" data-reveal>
-            Bot buatan sendiri untuk ngobrol, membaca gambar dan dokumen, menggambar, dan membalas dengan catatan suara — dengan tiga kepribadian yang bisa dipilih per server. Siap dipasang di server siapa pun.
+            Bot buatan sendiri untuk ngobrol, membaca gambar dan dokumen, menggambar, membalas dengan catatan suara, dan memutar musik di voice channel — dengan tiga kepribadian yang bisa dipilih per server. Siap dipasang di server siapa pun.
           </p>
           <div className="hero-actions" data-reveal>
             <a className="button button-primary" href="#ajak">
@@ -199,7 +209,8 @@ export function Home({ service }: { service: ServiceStatus | null }) {
           <div className="about-copy" data-reveal>
             <p className="about-lead">Dibuat untuk server kecil yang ramai — tempat orang sudah saling kenal dan ingin teman ngobrol yang konsisten, bukan asisten robotik.</p>
             <p>Hana menjawab dalam bahasa Indonesia, mengikuti konteks percakapan di channel, dan membaca lampiran yang dikirim: gambar, PDF, sampai dokumen Word. Saat butuh informasi terbaru, Hana bisa mencari di web dulu sebelum menjawab.</p>
-            <p>Kalau perlu gambar, minta lewat <code>/gambar</code>. Kalau malas membaca, balasan bisa diubah menjadi catatan suara mp3. Semua pengaturan — kepribadian, model, suara — ada di dalam Discord lewat slash command, dan disimpan per server.</p>
+            <p>Kalau perlu gambar, minta lewat <code>/gambar</code>. Kalau malas membaca, balasan bisa diubah menjadi catatan suara mp3. Di voice channel, Hana bisa masuk dan memutar lagu lewat <code>/play</code>; sumbernya YouTube, SoundCloud, Spotify, atau tautan radio.</p>
+            <p>Semua pengaturan — kepribadian, model, suara — ada di dalam Discord lewat slash command, dan disimpan per server.</p>
           </div>
           <aside className="who" data-reveal>
             <p className="kicker">PALING PAS UNTUK</p>
@@ -220,7 +231,7 @@ export function Home({ service }: { service: ServiceStatus | null }) {
           no="03"
           label="KEMAMPUAN"
           title="Yang bisa Hana lakukan"
-          deck="Bukan cuma menjawab teks. Hana membaca lampiran, membuat gambar, dan bersuara — semuanya dari dalam Discord."
+          deck="Bukan cuma menjawab teks. Hana membaca lampiran, membuat gambar, bersuara, dan memutar musik — semuanya dari dalam Discord."
         />
         <div className="feature-list">
           {FEATURES.map((feature, index) => (
@@ -238,7 +249,7 @@ export function Home({ service }: { service: ServiceStatus | null }) {
         <SectionHead
           no="04"
           label="PERINTAH"
-          title="Tujuh perintah. Sisanya cukup mention."
+          title="Dua belas perintah. Sisanya cukup mention."
           deck="Tidak perlu menghafal menu. Perintah yang tersedia sesingkat percakapan di channel."
         />
         <table className="command-table" data-reveal>

@@ -11,7 +11,7 @@ const NAV = [
   { href: "/log", label: "Log" },
 ];
 
-const TICKER = ["HANA", "BOT AI DISCORD", "NGOBROL", "BACA GAMBAR", "GAMBAR", "CATATAN SUARA", "KEPRIBADIAN"];
+const TICKER = ["HANA", "BOT AI DISCORD", "NGOBROL", "BACA GAMBAR", "GAMBAR", "CATATAN SUARA", "MUSIK", "KEPRIBADIAN"];
 
 function Status({ service }: { service: ServiceStatus | null }) {
   const label = !service ? "memeriksa" : service.online ? "online" : "offline";

@@ -14,6 +14,7 @@ Frontend ditulis dengan **TypeScript + React + Vite**; backend tetap Python stdl
 - Profil Hana + avatar dan status online dari Discord API.
 - Statistik server, pengguna, pesan tercatat, dan lama online.
 - Panduan pemasangan dan daftar perintah.
+- Fitur musik di voice channel: `/join`, `/play`, `/skip`, `/stop`, `/leave`; sumber YouTube (cosmicx), SoundCloud, Spotify, dan tautan radio, dengan antrean dan cadangan otomatis.
 - Dasbor log: filter tingkat, pencarian baris, dan auto-refresh.
 - Riwayat percakapan yang tersimpan di database bot.
 - Tema light & gelap dengan toggle (pilihan tersimpan di browser), transisi warna yang halus, animasi scroll penuh; menghormati `prefers-reduced-motion`.
