@@ -131,11 +131,6 @@ class HanaSiteTest(unittest.TestCase):
         ipv6 = self.mod.visit_message("2404:c0:7420:6cc4:1:0:f986:4bf", "/", "", "?", "?", "?", "?")
         self.assertIn("IP        : 2404:c0:7420:…:f986:4bf", ipv6)
 
-    def test_visit_dedup(self):
-        self.assertTrue(self.mod.should_notify("9.9.9.9", 1000))
-        self.assertFalse(self.mod.should_notify("9.9.9.9", 1001))
-        self.assertTrue(self.mod.should_notify("9.9.9.9", 1000 + 6 * 3600 + 1))
-
     def test_visit_endpoint(self):
         req = urllib.request.Request(
             f"http://127.0.0.1:{self.port}/api/visit",

@@ -18,7 +18,7 @@ Frontend ditulis dengan **TypeScript + React + Vite**; backend tetap Python stdl
 - Menu admin ber-sandi: konsol layanan (filter tingkat, pencarian, auto-refresh) dan riwayat percakapan.
 - API `/api/logs` dan `/api/chat` hanya bisa diakses dengan cookie sesi admin; halaman publik tidak memuat isi log.
 - Tema light & gelap dengan toggle (pilihan tersimpan di browser), transisi warna yang halus, animasi scroll penuh; menghormati `prefers-reduced-motion`.
-- Notifikasi Telegram setiap ada pengunjung baru (opsional, dedup per IP 6 jam).
+- Notifikasi Telegram setiap ada pengunjung (opsional, tanpa dedup — refresh berulang juga dikirim).
 
 ## Arsitektur
 
@@ -124,7 +124,7 @@ HANA_DB=/var/lib/ai-bot/reina.db HANA_SERVICE=ai-discord-bot HANA_PORT=8080 pyth
 
 Semua respons JSON `{"ok": true, ...}`; error memakai status HTTP 400/404.
 
-`POST /api/visit` menerima `{"path": "/", "referrer": "..."}` dari `app.js` (bukan dari halaman statis), lalu mengirim IP, perangkat, perkiraan lokasi (header Cloudflare), dan halaman ke Telegram. Bila token/chat kosong, fitur ini diam-diam nonaktif. Satu IP hanya dikirim sekali per 6 jam.
+`POST /api/visit` menerima `{"path": "/", "referrer": "..."}` dari `app.js` (bukan dari halaman statis), lalu mengirim IP, perangkat, perkiraan lokasi (header Cloudflare), dan halaman ke Telegram. Bila token/chat kosong, fitur ini diam-diam nonaktif. Tidak ada dedup: setiap kunjungan dikirim, termasuk refresh berulang dari IP yang sama.
 
 ## Tes
 
@@ -132,7 +132,7 @@ Semua respons JSON `{"ok": true, ...}`; error memakai status HTTP 400/404.
 python3 test_app.py
 ```
 
-Tes membuat database dan file log sementara, menjalankan server di port acak, lalu memeriksa halaman, API, parsing log, filter percakapan, dedup kunjungan, dan format pesan Telegram. Tidak menyentuh data produksi dan tidak mengirim pesan Telegram (token dikosongkan saat tes).
+Tes membuat database dan file log sementara, menjalankan server di port acak, lalu memeriksa halaman, API, parsing log, filter percakapan, dan format pesan Telegram. Tidak menyentuh data produksi dan tidak mengirim pesan Telegram (token dikosongkan saat tes).
 
 ## Deploy
 

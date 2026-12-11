@@ -30,9 +30,6 @@ PORT = int(os.environ.get("HANA_PORT", "8080"))
 DEMO = os.environ.get("HANA_DEMO") == "1"
 WIB = "+7 hours"
 START = time.time()
-VISIT_DEDUP = 30 * 60
-_visit_seen = {}
-_visit_lock = threading.Lock()
 
 MIME = {
     ".html": "text/html; charset=utf-8",
@@ -198,21 +195,6 @@ def visit_message(ip, path, referrer, brand, device, browser, location):
     return "\n".join(lines)
 
 
-def should_notify(ip, now=None):
-    now = time.time() if now is None else now
-    with _visit_lock:
-        last = _visit_seen.get(ip, 0)
-        if last and now - last < VISIT_DEDUP:
-            return False
-        _visit_seen[ip] = now
-        if len(_visit_seen) > 5000:
-            cutoff = now - VISIT_DEDUP
-            for key, stamp in list(_visit_seen.items()):
-                if stamp < cutoff:
-                    del _visit_seen[key]
-        return True
-
-
 def send_telegram(text):
     token = config("TELEGRAM_BOT_TOKEN")
     chat_id = config("TELEGRAM_CHAT_ID")
@@ -247,9 +229,6 @@ def notify_visit(ip, path, referrer, ua, model, headers):
             return
         if not config("TELEGRAM_BOT_TOKEN") or not config("TELEGRAM_CHAT_ID"):
             print("visit: telegram belum diatur", file=sys.stderr)
-            return
-        if not should_notify(ip):
-            print(f"visit: dedup {short_ip(ip)}", file=sys.stderr)
             return
         brand, device, browser = ua_info(ua, model)
         send_telegram(visit_message(ip, path, referrer, brand, device, browser,
