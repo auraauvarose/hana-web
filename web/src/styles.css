@@ -426,14 +426,14 @@ img { max-width: 100%; }
   font-family: var(--serif);
   font-size: clamp(55px, 7.7vw, 122px);
   font-weight: 400;
-  line-height: .84;
+  line-height: 1.02;
   letter-spacing: -.045em;
 }
 
 .hero-line {
   display: block;
   overflow: hidden;
-  padding-bottom: .07em;
+  padding: .06em 0 .08em;
 }
 
 .hero-line > span {

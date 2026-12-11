@@ -65,10 +65,17 @@ export function useReveal() {
       }
     };
     const frame = requestAnimationFrame(markVisible);
+    // Kalau observer/scroll-restore gagal, jangan biarkan konten tak terlihat.
+    const fallback = window.setTimeout(() => {
+      nodes.forEach((node) => node.classList.add("is-in"));
+    }, 1600);
 
     if (!("IntersectionObserver" in window)) {
       nodes.forEach((node) => node.classList.add("is-in"));
-      return () => cancelAnimationFrame(frame);
+      return () => {
+        cancelAnimationFrame(frame);
+        window.clearTimeout(fallback);
+      };
     }
 
     const io = new IntersectionObserver(
@@ -85,6 +92,7 @@ export function useReveal() {
     nodes.forEach((node) => io.observe(node));
     return () => {
       cancelAnimationFrame(frame);
+      window.clearTimeout(fallback);
       io.disconnect();
     };
   }, []);

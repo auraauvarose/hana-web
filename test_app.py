@@ -102,6 +102,8 @@ class HanaSiteTest(unittest.TestCase):
         self.assertIn("Halaman   : /log", text)
         self.assertIn("Lokasi    : ID - Jakarta", text)
         self.assertIn("Referer   : https://google.com", text)
+        ipv6 = self.mod.visit_message("2404:c0:7420:6cc4:1:0:f986:4bf", "/", "", "?", "?", "?", "?")
+        self.assertIn("IP        : 2404:c0:7420:…:f986:4bf", ipv6)
 
     def test_visit_dedup(self):
         self.assertTrue(self.mod.should_notify("9.9.9.9", 1000))

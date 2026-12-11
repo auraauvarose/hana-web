@@ -126,6 +126,21 @@ MONTHS_ID = ("Jan", "Feb", "Mar", "Apr", "Mei", "Jun",
              "Jul", "Agu", "Sep", "Okt", "Nov", "Des")
 
 
+def short_ip(ip):
+    """IPv6 Cloudflare panjang; ringkas untuk notifikasi Telegram."""
+    try:
+        import ipaddress
+        addr = ipaddress.ip_address(ip)
+        if addr.version == 6:
+            parts = addr.compressed.split(":")
+            if len(parts) > 5:
+                return ":".join(parts[:3]) + ":…:" + ":".join(parts[-2:])
+            return addr.compressed
+        return addr.compressed
+    except ValueError:
+        return ip
+
+
 def visit_message(ip, path, referrer, brand, device, browser, location):
     now = datetime.now(timezone(timedelta(hours=7)))
     when = f"{now.day:02d} {MONTHS_ID[now.month - 1]} {now.year}, {now:%H.%M} WIB"
@@ -133,7 +148,7 @@ def visit_message(ip, path, referrer, brand, device, browser, location):
         "👀 Ada yang membuka website Hana",
         "",
         f"Waktu     : {when}",
-        f"IP        : {ip}",
+        f"IP        : {short_ip(ip)}",
         f"Merek     : {brand}",
         f"Perangkat : {device} · {browser}",
         f"Lokasi    : {location}",
