@@ -1,0 +1,107 @@
+#!/usr/bin/env python3
+"""Satu check yang bisa dijalankan: python3 test_app.py"""
+import importlib
+import json
+import os
+import sqlite3
+import tempfile
+import threading
+import unittest
+import urllib.request
+from http.server import ThreadingHTTPServer
+from pathlib import Path
+
+TMP = Path(tempfile.mkdtemp(prefix="hana-test-"))
+DB = TMP / "test.db"
+LOG = TMP / "test.log"
+
+
+def seed():
+    con = sqlite3.connect(DB)
+    con.executescript(
+        "create table pesan (id integer primary key autoincrement, user_id text, nama text, role text, isi text, ts integer);"
+        "create table aktivitas (user_id text, nama text, ts integer);"
+        "create table pilihan_gaya (user_id text primary key, gaya text, ts integer);"
+        "create table pilihan_model (user_id text primary key, model text, ts integer);"
+        "create table pilihan_tts (user_id text primary key, engine text, ts integer);"
+    )
+    con.executemany("insert into pesan (user_id,nama,role,isi,ts) values (?,?,?,?,?)", [
+        ("1", "YoHz", "user", "halo hana", 1796938200),
+        ("2", "aq", "model", "halo juga~", 1796938260),
+    ])
+    con.executemany("insert into aktivitas values (?,?,?)", [("1", "YoHz", 1796938200), ("2", "aq", 1796938260)])
+    con.execute("insert into pilihan_gaya values ('guild:123','yandere',0)")
+    con.execute("insert into pilihan_model values ('guild:123','muse-spark-1.3-contributor',0)")
+    con.execute("insert into pilihan_tts values ('1','google-pro',0)")
+    con.commit()
+    con.close()
+    LOG.write_text(
+        "2026-12-11T07:09:28+00:00 ip-1 python[1]: [+] login sebagai Hana\n"
+        "2026-12-11T07:09:29+00:00 ip-1 python[1]: Traceback (most recent call last):\n"
+        "2026-12-11T07:09:29+00:00 ip-1 python[1]:   File \"/opt/ai-bot/bot.py\", line 812, in on_message\n"
+        "2026-12-11T07:09:30+00:00 ip-1 python[1]: [+] pulih\n"
+        "baris tanpa timestamp\n")
+
+
+class HanaSiteTest(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        seed()
+        os.environ.update(HANA_DB=str(DB), HANA_LOG_FILE=str(LOG), HANA_DEMO="1",
+                          HANA_ENV=str(TMP / "none.env"))
+        cls.mod = importlib.import_module("app")
+        importlib.reload(cls.mod)
+        cls.srv = ThreadingHTTPServer(("127.0.0.1", 0), cls.mod.Handler)
+        cls.port = cls.srv.server_address[1]
+        threading.Thread(target=cls.srv.serve_forever, daemon=True).start()
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.srv.shutdown()
+
+    def get(self, path):
+        with urllib.request.urlopen(f"http://127.0.0.1:{self.port}{path}", timeout=5) as res:
+            return res.status, res.read().decode()
+
+    def test_status_online(self):
+        _, body = self.get("/api/status")
+        data = json.loads(body)
+        self.assertTrue(data["service"]["online"])
+
+    def test_chat_rows(self):
+        _, body = self.get("/api/chat?limit=5")
+        msgs = json.loads(body)["messages"]
+        self.assertEqual(len(msgs), 2)
+        self.assertEqual(msgs[0]["nama"], "aq")
+
+    def test_chat_search(self):
+        _, body = self.get("/api/chat?q=halo")
+        self.assertEqual(len(json.loads(body)["messages"]), 2)
+
+    def test_log_parsed(self):
+        _, body = self.get("/api/logs?lines=10")
+        lines = json.loads(body)["lines"]
+        self.assertEqual(lines[1]["lvl"], "error")
+        self.assertEqual(lines[2]["lvl"], "error")
+        self.assertEqual(lines[3]["lvl"], "info")
+        self.assertEqual(lines[4]["m"], "baris tanpa timestamp")
+
+    def test_overview(self):
+        _, body = self.get("/api/overview")
+        data = json.loads(body)
+        self.assertEqual(data["total"], 2)
+        self.assertEqual(data["users"], 2)
+        self.assertEqual(data["settings"]["gaya"]["guild:123"], "yandere")
+
+    def test_pages(self):
+        status, body = self.get("/")
+        self.assertEqual(status, 200)
+        self.assertIn("Hana", body)
+        status, _ = self.get("/log")
+        self.assertEqual(status, 200)
+        status, _ = self.get("/app.js")
+        self.assertEqual(status, 200)
+
+
+if __name__ == "__main__":
+    unittest.main(verbosity=2)

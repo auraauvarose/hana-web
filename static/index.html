@@ -1,0 +1,232 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hana — bot AI Discord</title>
+<meta name="description" content="Hana, bot AI Discord untuk servermu: ngobrol, membaca gambar dan dokumen, menggambar, mencari info, dan membalas dengan suara. Bisa dipasang di server mana pun.">
+<link rel="stylesheet" href="/static/style.css">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<script>document.documentElement.classList.add("anim");</script>
+<noscript><style>[data-reveal]{opacity:1!important;transform:none!important}</style></noscript>
+</head>
+<body data-page="home">
+<div class="scroll-progress" aria-hidden="true"></div>
+<header class="site-head">
+  <div class="wrap head-inner">
+    <a class="brand" href="/">
+      <span class="brand-name">Hana</span>
+      <span class="brand-note">Discord&nbsp;Bot</span>
+    </a>
+    <nav class="nav" aria-label="Navigasi utama">
+      <a href="/#kenalan">Tentang</a>
+      <a href="/#kemampuan">Kemampuan</a>
+      <a href="/#pasang">Cara pasang</a>
+      <a href="/#faq">FAQ</a>
+      <a href="/log">Log</a>
+    </nav>
+    <div class="head-right">
+      <span class="status-pill" id="status-pill" aria-live="polite"><span class="dot"></span><span class="status-text">memeriksa</span></span>
+      <a class="btn btn-small" href="#ajak">Ajak Hana</a>
+    </div>
+  </div>
+</header>
+
+<main>
+  <section class="hero wrap">
+    <div class="hero-copy" data-reveal>
+      <p class="eyebrow"><span class="rule"></span>Bot AI Discord</p>
+      <h1>Hana, yang<br>menemani<br><em>percakapan</em> di servermu.</h1>
+      <p class="lede">Bot buatan sendiri untuk ngobrol, membaca gambar dan dokumen, menggambar, dan membalas dengan catatan suara — dengan tiga kepribadian yang bisa dipilih per server. Siap dipasang di server siapa pun.</p>
+      <div class="cta-row">
+        <a class="btn" href="#ajak">Tambahkan ke Discord</a>
+        <a class="link-arrow" href="#pasang">Cara memasang <span aria-hidden="true">→</span></a>
+        <a class="link-arrow" href="/log">Lihat log &amp; aktivitas <span aria-hidden="true">→</span></a>
+      </div>
+    </div>
+    <figure class="portrait" data-reveal aria-label="Potret Hana">
+      <div class="portrait-frame">
+        <span class="portrait-letter" aria-hidden="true">H</span>
+        <img id="avatar" alt="Avatar Hana" hidden>
+      </div>
+      <figcaption>
+        <span class="portrait-name">Hana</span>
+        <span class="portrait-meta" id="portrait-meta">Hana#7232 · bot</span>
+      </figcaption>
+    </figure>
+  </section>
+
+  <section class="stats wrap" data-reveal aria-label="Ringkasan">
+    <div class="stat"><span class="stat-num" id="stat-servers">—</span><span class="stat-label">Server</span></div>
+    <div class="stat"><span class="stat-num" id="stat-users">—</span><span class="stat-label">Pengguna</span></div>
+    <div class="stat"><span class="stat-num" id="stat-messages">—</span><span class="stat-label">Pesan tercatat</span></div>
+    <div class="stat"><span class="stat-num" id="stat-uptime">—</span><span class="stat-label">Sejak online</span></div>
+  </section>
+
+
+  <section class="section wrap" id="kenalan">
+    <header class="section-head" data-reveal>
+      <span class="section-no">01</span>
+      <div>
+        <h2>Hana itu apa, dan buat siapa</h2>
+        <p class="deck">Hana bot AI yang tinggal di dalam Discord. Bukan aplikasi terpisah, bukan situs lain: mention namanya di channel, dan percakapan berjalan seperti biasa.</p>
+      </div>
+    </header>
+    <div class="about" data-reveal>
+      <div class="about-copy">
+        <p class="about-lead">Dibuat untuk server kecil yang ramai—tempat orang sudah saling kenal dan ingin teman ngobrol yang konsisten, bukan asisten robotik.</p>
+        <p>Hana menjawab dalam bahasa Indonesia, mengikuti konteks percakapan di channel, dan membaca lampiran yang dikirim: gambar, PDF, sampai dokumen Word. Saat butuh informasi terbaru, Hana bisa mencari di web dulu sebelum menjawab.</p>
+        <p>Kalau perlu gambar, minta lewat <code>/gambar</code>. Kalau malas membaca, balasan bisa diubah menjadi catatan suara mp3. Semua pengaturan—kepribadian, model, suara—ada di dalam Discord lewat slash command, dan disimpan per server.</p>
+      </div>
+      <aside class="about-side">
+        <span class="mini-label">Paling pas untuk</span>
+        <ul class="who-list">
+          <li><strong>Server komunitas</strong><span>Teman ngobrol yang ikut suasana channel, bukan menjawab satu arah.</span></li>
+          <li><strong>Grup belajar &amp; kelas</strong><span>Membaca tangkapan layar, merangkum dokumen, dan menjelaskan ulang dengan bahasa sederhana.</span></li>
+          <li><strong>Server gaming</strong><span>Menemani obrolan santai, membuat gambar, dan berganti kepribadian sesuai mood server.</span></li>
+          <li><strong>Ruang kerja kecil</strong><span>Membantu membaca lampiran dan mencatat ringkasan tanpa keluar dari Discord.</span></li>
+        </ul>
+      </aside>
+    </div>
+  </section>
+
+  <section class="section wrap" id="kemampuan">
+    <header class="section-head" data-reveal>
+      <span class="section-no">02</span>
+      <div>
+        <h2>Yang bisa Hana lakukan</h2>
+        <p class="deck">Bukan cuma menjawab teks. Hana membaca lampiran, membuat gambar, dan bersuara — semuanya dari dalam Discord.</p>
+      </div>
+    </header>
+    <div class="features" data-reveal>
+      <article class="feature"><span class="feature-no">a</span><h3>Ngobrol bebas</h3><p>Mention Hana atau pakai <code>/tanya</code>. Jawaban mengikuti konteks percakapan, bukan template.</p></article>
+      <article class="feature"><span class="feature-no">b</span><h3>Membaca gambar &amp; dokumen</h3><p>Kirim tangkapan layar, PDF, atau dokumen Word. Hana membacanya lalu menjawab atau merangkum.</p></article>
+      <article class="feature"><span class="feature-no">c</span><h3>Menggambar</h3><p><code>/gambar</code> membuat ilustrasi 1024² lewat model gambar di cloud, langsung dikirim ke channel.</p></article>
+      <article class="feature"><span class="feature-no">d</span><h3>Catatan suara</h3><p>Balasan bisa diubah menjadi berkas mp3 dengan suara Indonesia, dan dimatikan per pengguna lewat <code>/stop-voice</code>.</p></article>
+      <article class="feature"><span class="feature-no">e</span><h3>Kepribadian per server</h3><p>Tsundere, yandere, atau deredere. Satu server memilih satu gaya lewat <code>/kepribadian</code>.</p></article>
+      <article class="feature"><span class="feature-no">f</span><h3>Otak yang bisa diganti</h3><p><code>/model</code> memilih model bahasa untuk server. Cadangan otomatis kalau penyedia sedang sibuk.</p></article>
+    </div>
+  </section>
+
+  <section class="section wrap" id="perintah">
+    <header class="section-head" data-reveal>
+      <span class="section-no">03</span>
+      <div>
+        <h2>Perintah</h2>
+        <p class="deck">Tujuh perintah slash. Sisanya cukup mention.</p>
+      </div>
+    </header>
+    <table class="commands" data-reveal>
+      <thead><tr><th scope="col">Perintah</th><th scope="col">Kegunaan</th></tr></thead>
+      <tbody>
+        <tr><td><code>/tanya</code></td><td>Bertanya apa saja tanpa menyebut nama Hana.</td></tr>
+        <tr><td><code>/gambar</code></td><td>Meminta ilustrasi dari deskripsi teks.</td></tr>
+        <tr><td><code>/kepribadian</code></td><td>Memilih gaya bicara Hana untuk seluruh server.</td></tr>
+        <tr><td><code>/model</code></td><td>Memilih model bahasa yang dipakai server ini.</td></tr>
+        <tr><td><code>/type-voice</code></td><td>Memilih mesin suara: Google Free, Google Pro, atau ElevenLabs.</td></tr>
+        <tr><td><code>/stop-voice</code></td><td>Mematikan balasan suara untuk diri sendiri.</td></tr>
+        <tr><td><code>/help</code></td><td>Melihat daftar perintah dari dalam Discord.</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+
+  <section class="section wrap" id="pasang">
+    <header class="section-head" data-reveal>
+      <span class="section-no">04</span>
+      <div>
+        <h2>Memasang di servermu</h2>
+        <p class="deck">Tiga langkah, tanpa daftar akun baru. Kamu perlu izin Kelola Server di server tujuan untuk menambahkan bot.</p>
+      </div>
+    </header>
+    <ol class="steps" data-reveal>
+      <li>
+        <h3>Buka tautan undangan</h3>
+        <p>Klik tombol undang di halaman ini. Discord menampilkan daftar server tempat kamu boleh menambahkan bot.</p>
+      </li>
+      <li>
+        <h3>Pilih server &amp; setujui izin</h3>
+        <p>Pilih server, lalu setujui izin dasar: lihat channel, kirim pesan, embed, lampiran, riwayat, reaksi, dan slash command. Tidak ada izin Administrator.</p>
+      </li>
+      <li>
+        <h3>Sapa Hana di channel</h3>
+        <p>Mention <strong>@Hana</strong> atau pakai <code>/tanya</code>. Atur gaya dengan <code>/kepribadian</code>, otak dengan <code>/model</code>, suara dengan <code>/type-voice</code>. Selesai.</p>
+      </li>
+    </ol>
+    <p class="steps-note">Slash command didaftarkan global oleh bot. Kalau belum muncul, tunggu beberapa detik lalu muat ulang Discord.</p>
+  </section>
+
+  <section class="section wrap" id="faq">
+    <header class="section-head" data-reveal>
+      <span class="section-no">05</span>
+      <div>
+        <h2>Pertanyaan yang sering muncul</h2>
+        <p class="deck">Hal-hal yang biasanya ditanyakan sebelum memasang bot di server baru.</p>
+      </div>
+    </header>
+    <div class="faq" data-reveal>
+      <details>
+        <summary>Apakah perlu daftar akun atau membayar?</summary>
+        <p>Tidak ada pendaftaran khusus: cukup server Discord dan izin memasang bot. Tidak ada langganan; pemakaian mengikuti kuota penyedia model yang dipasang di server bot, dan model cadangan disiapkan kalau penyedia utama sedang sibuk.</p>
+      </details>
+      <details>
+        <summary>Bisa dipasang di lebih dari satu server?</summary>
+        <p>Bisa. Kepribadian, pilihan model, dan pengaturan suara disimpan per server, jadi perubahan di satu server tidak memengaruhi server lain.</p>
+      </details>
+      <details>
+        <summary>Bahasa apa yang dipakai?</summary>
+        <p>Indonesia, dengan gaya yang mengikuti kepribadian server: tsundere, yandere, atau deredere. Istilah teknis dan nama perintah tetap apa adanya.</p>
+      </details>
+      <details>
+        <summary>Bagaimana mengganti kepribadian?</summary>
+        <p>Lewat <code>/kepribadian</code>; pilihan berlaku untuk semua member di server itu sampai diganti lagi. Siapa pun yang bisa memakai slash command bisa mengubahnya, jadi sebaiknya diatur di channel staf.</p>
+      </details>
+      <details>
+        <summary>Apakah percakapan disimpan?</summary>
+        <p>Pesan yang diproses Hana tercatat di basis data bot untuk menjaga konteks dan untuk halaman log. Halaman log bersifat baca-saja: tidak bisa membalas atau menghapus dari sana.</p>
+      </details>
+      <details>
+        <summary>Apa batasannya?</summary>
+        <p>Kualitas dan kecepatan jawaban bergantung pada model cloud yang sedang dipakai; saat penyedia lambat, bot mencoba cadangan. Gambar dibuat 1024×1024 dan suara dikirim sebagai berkas mp3.</p>
+      </details>
+    </div>
+  </section>
+
+  <section class="section wrap" id="aktivitas">
+    <header class="section-head" data-reveal>
+      <span class="section-no">06</span>
+      <div>
+        <h2>Aktivitas terbaru</h2>
+        <p class="deck">Cuplikan percakapan yang tersimpan. Riwayat lengkap dan keluaran layanan ada di halaman log.</p>
+      </div>
+    </header>
+    <div class="activity-grid" data-reveal>
+      <div class="activity">
+        <div class="activity-head"><span class="mini-label">Percakapan</span><a class="link-arrow small" href="/log">Semua log <span aria-hidden="true">→</span></a></div>
+        <ol class="chat-list" id="recent-chat"><li class="chat-empty">Memuat percakapan…</li></ol>
+      </div>
+      <aside class="server-card">
+        <span class="mini-label">Tempat tinggal</span>
+        <ul class="server-list" id="server-list"><li class="chat-empty">Memuat server…</li></ul>
+        <p class="server-note">Kepribadian dan model disimpan per server, bukan per orang.</p>
+      </aside>
+    </div>
+  </section>
+
+  <section class="closing wrap" id="ajak" data-reveal>
+    <h2>Siap ikut ngobrol?</h2>
+    <p>Bawa Hana ke servermu. Tidak perlu daftar, tidak perlu konfigurasi rumit—hanya izin Kelola Server untuk memasang, lalu sapa di channel.</p>
+    <a class="btn" href="https://discord.com/oauth2/authorize?client_id=1573994306413404190&amp;permissions=2150747200&amp;scope=bot%20applications.commands" rel="noopener">Tambahkan ke Discord</a>
+  </section>
+</main>
+
+<footer class="site-foot">
+  <div class="wrap foot-inner">
+    <span>Hana · dibuat untuk server kecil yang ramai</span>
+    <span><a href="/#pasang">Cara pasang</a> · <a href="/#faq">FAQ</a> · <a href="/log">Log</a></span>
+  </div>
+</footer>
+
+<script src="/app.js" defer onerror="document.documentElement.classList.remove('anim')"></script>
+</body>
+</html>

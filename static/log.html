@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Log &amp; Aktivitas — Hana</title>
+<meta name="description" content="Keluaran layanan dan riwayat percakapan bot Hana.">
+<link rel="stylesheet" href="/style.css">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<script>document.documentElement.classList.add("anim");</script>
+<noscript><style>[data-reveal]{opacity:1!important;transform:none!important}</style></noscript>
+</head>
+<body data-page="log">
+<div class="scroll-progress" aria-hidden="true"></div>
+<header class="site-head">
+  <div class="wrap head-inner">
+    <a class="brand" href="/">
+      <span class="brand-name">Hana</span>
+      <span class="brand-note">Discord&nbsp;Bot</span>
+    </a>
+    <nav class="nav" aria-label="Navigasi utama">
+      <a href="/#kemampuan">Kemampuan</a>
+      <a href="/#perintah">Perintah</a>
+      <a href="/log" aria-current="page">Log</a>
+    </nav>
+    <div class="head-right">
+      <span class="status-pill" id="status-pill" aria-live="polite"><span class="dot"></span><span class="status-text">memeriksa</span></span>
+      <a class="btn btn-small" href="/#ajak">Ajak Hana</a>
+    </div>
+  </div>
+</header>
+
+<main class="wrap log-main">
+  <header class="log-intro" data-reveal>
+    <p class="eyebrow"><span class="rule"></span>Log</p>
+    <h1>Log &amp; aktivitas</h1>
+    <p class="lede">Keluaran layanan yang sedang berjalan dan percakapan yang tersimpan—apa adanya, tanpa hiasan.</p>
+  </header>
+
+  <section class="stats log-stats" data-reveal aria-label="Ringkasan">
+    <div class="stat"><span class="stat-num" id="stat-state">—</span><span class="stat-label">Status layanan</span></div>
+    <div class="stat"><span class="stat-num" id="stat-uptime">—</span><span class="stat-label">Sejak online</span></div>
+    <div class="stat"><span class="stat-num" id="stat-messages">—</span><span class="stat-label">Pesan tercatat</span></div>
+    <div class="stat"><span class="stat-num" id="stat-errors">—</span><span class="stat-label">Galat di buffer</span></div>
+  </section>
+
+  <div class="toolbar" data-reveal>
+    <div class="tabs" role="tablist" aria-label="Jenis log">
+      <button role="tab" aria-selected="true" aria-controls="panel-console" id="tab-console" class="tab is-active" data-tab="console">Konsol</button>
+      <button role="tab" aria-selected="false" aria-controls="panel-chat" id="tab-chat" class="tab" data-tab="chat">Percakapan</button>
+    </div>
+    <div class="toolbar-right">
+      <label class="search"><span class="sr-only">Cari</span><input id="search" type="search" placeholder="Cari baris…" autocomplete="off"></label>
+      <label class="pick" id="level-wrap"><span class="sr-only">Tingkat</span>
+        <select id="level">
+          <option value="all">Semua tingkat</option>
+          <option value="error">Galat</option>
+          <option value="warn">Peringatan</option>
+          <option value="info">Info</option>
+        </select>
+      </label>
+      <label class="auto"><input type="checkbox" id="auto" checked> <span>Auto</span></label>
+      <button class="btn btn-small btn-ghost" id="refresh" type="button">Muat ulang</button>
+    </div>
+  </div>
+
+  <p class="panel-note" data-reveal><span id="panel-title">journalctl — ai-discord-bot</span><span id="updated" class="updated"></span></p>
+
+  <section id="panel-console" class="panel" data-reveal role="tabpanel" aria-labelledby="tab-console">
+    <div class="console" id="console"><p class="chat-empty">Memuat log…</p></div>
+  </section>
+
+  <section id="panel-chat" class="panel" role="tabpanel" aria-labelledby="tab-chat" hidden>
+    <div class="console chat-console" id="chat"><p class="chat-empty">Memuat percakapan…</p></div>
+  </section>
+</main>
+
+<footer class="site-foot">
+  <div class="wrap foot-inner">
+    <span>Hana · log hanya-baca</span>
+    <span><a href="/">Beranda</a> · <a href="/#perintah">Perintah</a></span>
+  </div>
+</footer>
+
+<script src="/app.js" defer onerror="document.documentElement.classList.remove('anim')"></script>
+</body>
+</html>
