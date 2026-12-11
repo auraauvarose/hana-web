@@ -30,7 +30,7 @@ PORT = int(os.environ.get("HANA_PORT", "8080"))
 DEMO = os.environ.get("HANA_DEMO") == "1"
 WIB = "+7 hours"
 START = time.time()
-VISIT_DEDUP = 6 * 60 * 60
+VISIT_DEDUP = 30 * 60
 _visit_seen = {}
 _visit_lock = threading.Lock()
 
@@ -240,15 +240,22 @@ def send_telegram(text):
 
 
 def notify_visit(ip, path, referrer, ua, model, headers):
-    if not ip or ip == "unknown":
-        return
-    if not config("TELEGRAM_BOT_TOKEN") or not config("TELEGRAM_CHAT_ID"):
-        return
-    if not should_notify(ip):
-        return
-    brand, device, browser = ua_info(ua, model)
-    send_telegram(visit_message(ip, path, referrer, brand, device, browser,
-                                visit_location(headers)))
+    """Kirim notifikasi kunjungan; tiap sebab dilewati dicatat ke log."""
+    try:
+        if not ip or ip == "unknown":
+            print("visit: ip tidak terdeteksi", file=sys.stderr)
+            return
+        if not config("TELEGRAM_BOT_TOKEN") or not config("TELEGRAM_CHAT_ID"):
+            print("visit: telegram belum diatur", file=sys.stderr)
+            return
+        if not should_notify(ip):
+            print(f"visit: dedup {short_ip(ip)}", file=sys.stderr)
+            return
+        brand, device, browser = ua_info(ua, model)
+        send_telegram(visit_message(ip, path, referrer, brand, device, browser,
+                                    visit_location(headers)))
+    except Exception as exc:
+        print(f"visit: gagal {type(exc).__name__}: {exc}", file=sys.stderr)
 
 
 def query(sql, args=()):
