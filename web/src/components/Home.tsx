@@ -152,7 +152,6 @@ export function Home({ service }: { service: ServiceStatus | null }) {
               Tambahkan ke Discord <Arrow />
             </a>
             <a className="text-link" href="#pasang">Cara memasang <Arrow /></a>
-            <a className="text-link" href="/admin">Lihat log (admin) <Arrow /></a>
           </div>
         </div>
 

@@ -1756,6 +1756,3 @@ html.theme-changing * {
   .admin-form .button { width: 100%; }
 }
 
-@media (max-width: 640px) {
-  .nav a[href="/admin"] { order: -1; }
-}
