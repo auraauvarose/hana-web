@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { api, fmt, INVITE_URL } from "../lib/api";
-import type { ChatMessage, Overview, ServiceStatus } from "../lib/types";
+import type { Overview, ServiceStatus } from "../lib/types";
 import { Arrow, SectionHead, TickerNumber } from "./ui";
 
 const FEATURES = [
@@ -107,7 +107,6 @@ const WHO = [
 
 export function Home({ service }: { service: ServiceStatus | null }) {
   const [overview, setOverview] = useState<Overview | null>(null);
-  const [chat, setChat] = useState<ChatMessage[]>([]);
   const [avatarFailed, setAvatarFailed] = useState(false);
 
   useEffect(() => {
@@ -116,12 +115,6 @@ export function Home({ service }: { service: ServiceStatus | null }) {
       .overview()
       .then((data) => {
         if (alive) setOverview(data);
-      })
-      .catch(() => {});
-    api
-      .chat(4)
-      .then((data) => {
-        if (alive) setChat(data.messages ?? []);
       })
       .catch(() => {});
     return () => {
@@ -308,62 +301,6 @@ export function Home({ service }: { service: ServiceStatus | null }) {
               <p>{answer}</p>
             </details>
           ))}
-        </div>
-      </section>
-
-      <section id="aktivitas" className="chapter">
-        <SectionHead
-          no="07"
-          label="AKTIVITAS"
-          title="Sedang terjadi di server"
-          deck="Cuplikan percakapan yang tersimpan. Riwayat lengkap dan keluaran layanan ada di halaman log."
-        />
-        <div className="activity-grid">
-          <div className="activity" data-reveal>
-            <div className="activity-head">
-              <span className="kicker">PERCAKAPAN TERBARU</span>
-              <a className="text-link" href="/admin">Semua log (admin) <Arrow /></a>
-            </div>
-            {chat.length ? (
-              <ol className="chat-list">
-                {chat.map((message, index) => (
-                  <li className="chat-row" key={`${message.uid}-${message.ts}-${index}`}>
-                    <span className="chat-time">{fmt.timeShort(message.ts)}</span>
-                    <span className="chat-name">{message.nama || "?"}</span>
-                    <span className={`chat-role chat-role-${message.role === "model" ? "hana" : "user"}`}>
-                      {message.role === "model" ? "Hana" : "User"}
-                    </span>
-                    <p>{message.isi}</p>
-                  </li>
-                ))}
-              </ol>
-            ) : (
-              <p className="muted-line">Memuat percakapan…</p>
-            )}
-          </div>
-          <aside className="server-panel" data-reveal>
-            <div className="activity-head">
-              <span className="kicker">TEMPAT TINGGAL</span>
-              <span className="server-count">{overview?.servers.length ?? "—"}</span>
-            </div>
-            {overview?.servers.length ? (
-              <ul className="server-list">
-                {overview.servers.map((server) => (
-                  <li key={server.id}>
-                    <strong>{server.name || "Tanpa nama"}</strong>
-                    <span>{fmt.number(server.members)} anggota</span>
-                    <span className="server-tags">
-                      {server.model ? <em>{server.model.split("/").pop()}</em> : null}
-                      {server.gaya ? <em>{server.gaya}</em> : null}
-                    </span>
-                  </li>
-                ))}
-              </ul>
-            ) : (
-              <p className="muted-line">Belum ada server.</p>
-            )}
-            <p className="server-note">Kepribadian dan model disimpan per server, bukan per orang.</p>
-          </aside>
         </div>
       </section>
 
