@@ -74,9 +74,8 @@
     if (!node) return;
     const value = Number(target);
     if (!Number.isFinite(value)) { node.textContent = "—"; return; }
-    if (reduced) { node.textContent = num.format(value); return; }
     const start = performance.now();
-    const dur = 900;
+    const dur = reduced ? 450 : 900;
     function tick(now) {
       const p = Math.min(1, (now - start) / dur);
       node.textContent = num.format(Math.round(value * (1 - Math.pow(1 - p, 3))));
@@ -88,7 +87,6 @@
   function enterItems(box) {
     if (!box || box.dataset.entered) return;
     box.dataset.entered = "1";
-    if (reduced) return;
     [...box.children].forEach((node, i) => {
       node.style.setProperty("--i", i);
       node.classList.add("enter");
@@ -117,7 +115,7 @@
   function initReveal() {
     const items = [...document.querySelectorAll("[data-reveal]")];
     if (!items.length) return;
-    if (reduced || !("IntersectionObserver" in window)) {
+    if (!("IntersectionObserver" in window)) {
       items.forEach((node) => node.classList.add("is-in"));
       return;
     }
@@ -194,6 +192,8 @@
         btn.setAttribute("aria-label", dark ? "Aktifkan mode terang" : "Aktifkan mode gelap");
         btn.title = dark ? "Mode terang" : "Mode gelap";
       }
+      const label = btn ? btn.querySelector(".theme-label") : null;
+      if (label) label.textContent = dark ? "Terang" : "Gelap";
       if (meta) meta.content = dark ? "#14110c" : "#f5f1e8";
     };
     sync();
