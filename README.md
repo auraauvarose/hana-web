@@ -75,7 +75,7 @@ HANA_DB=/var/lib/ai-bot/reina.db HANA_SERVICE=ai-discord-bot HANA_PORT=8080 pyth
 |---|---|---|
 | `HANA_DB` | `/var/lib/ai-bot/reina.db` | Path SQLite bot (dibuka read-only) |
 | `HANA_SERVICE` | `ai-discord-bot` | Nama unit systemd untuk `journalctl` |
-| `HANA_ENV` | `/etc/ai-bot.env` | File berisi `DISCORD_BOT_TOKEN` untuk info server |
+| `HANA_ENV` | `/etc/ai-bot.env` | File berisi token Discord/Telegram untuk info server & notifikasi |
 | `HANA_LOG_FILE` | kosong | Pakai file log langsung, bukan `journalctl` |
 | `HANA_HOST` | `0.0.0.0` | Alamat bind |
 | `HANA_PORT` | `8080` | Port (produksi: `80`) |
