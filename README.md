@@ -7,6 +7,8 @@ Situs profil dan dasbor log untuk **Hana**, bot AI Discord ([hana-bot](https://g
 
 Halaman utama berisi penjelasan bot, kemampuan, daftar slash command, cara memasang, FAQ, statistik langsung, dan cuplikan percakapan terbaru. Halaman log menampilkan keluaran `journalctl` layanan bot dan riwayat pesan yang tersimpan.
 
+Frontend ditulis dengan **TypeScript + React + Vite**; backend tetap Python stdlib. Tampilan memakai sistem editorial: rail vertikal, grid garis, tipografi serif besar, ticker, dan animasi reveal saat scroll — bukan template landing page.
+
 ## Isi
 
 - Profil Hana + avatar dan status online dari Discord API.
@@ -33,7 +35,8 @@ Browser ──→ Cloudflare ──→ hana-web (Python stdlib, :80)
 ```
 
 - `app.py` — server HTTP memakai stdlib Python, tanpa dependensi eksternal.
-- `static/` — halaman dan aset frontend; tidak ada proses build.
+- `web/` — sumber frontend React + TypeScript (Vite). `npm run build` menghasilkan `static/`.
+- `static/` — hasil build (HTML, aset ber-hash). Dibuat oleh Vite; jangan diedit langsung.
 - Database dibuka **read-only** (`mode=ro`), jadi situs tidak pernah menulis ke DB bot.
 - Log diambil dari `journalctl -u ai-discord-bot` (atau `HANA_LOG_FILE`).
 - Produksi memakai Cloudflare Tunnel ke `http://localhost:80`; TLS ditangani Cloudflare.
@@ -42,26 +45,45 @@ Browser ──→ Cloudflare ──→ hana-web (Python stdlib, :80)
 
 ```text
 app.py              server HTTP + API + pembacaan SQLite/journalctl
-static/
-  index.html        halaman utama
-  log.html          halaman log & aktivitas
-  style.css         tema light/gelap + animasi
-  app.js            data live, filter log, tema, animasi scroll, kunjungan
+web/                sumber frontend TypeScript + React + Vite
+  index.html        shell halaman utama
+  log.html          shell halaman log
+  src/
+    main.tsx        entry React
+    App.tsx         pemilih halaman + hook global
+    components/     Layout, Home, Log, UI
+    lib/            API client, tipe, hook (tema, reveal, scroll, kunjungan)
+    styles.css      design system light/gelap + animasi
+  vite.config.ts    build multi-entry ke ../static
+static/             hasil build Vite (assets ber-hash)
 test_app.py         9 tes stdlib (unittest)
 hana-web.service    unit systemd untuk VPS
 ```
 
 ## Menjalankan lokal
 
-Prasyarat: Python 3.10+ (tanpa package tambahan).
+Prasyarat: Python 3.10+ dan Node.js 20+ (untuk membangun frontend).
 
 ```bash
 git clone https://github.com/auraauvarose/hana-web.git
 cd hana-web
+npm --prefix web ci
+npm --prefix web run build
 HANA_DEMO=1 HANA_PORT=8080 python3 app.py
 ```
 
 Buka http://localhost:8080. Mode `HANA_DEMO=1` memakai data Discord contoh; kalau database/log tidak ada, angka dan log tampil kosong tanpa error.
+
+### Frontend dev (hot reload)
+
+Jalankan backend di terminal pertama, lalu Vite di terminal kedua:
+
+```bash
+HANA_DEMO=1 HANA_PORT=8080 python3 app.py
+npm --prefix web run dev
+```
+
+Buka http://localhost:5173. Vite mem-proxy `/api` ke `127.0.0.1:8080`, jadi data live tetap berasal dari backend.
 
 Untuk memakai data asli di VPS:
 
@@ -111,9 +133,12 @@ Tes membuat database dan file log sementara, menjalankan server di port acak, la
 Produksi berjalan di VPS:
 
 ```bash
+npm --prefix web ci
+npm --prefix web run build
+
 sudo install -d /opt/hana-web/static
 sudo install -m 644 app.py /opt/hana-web/app.py
-sudo cp -r static/. /opt/hana-web/static/
+sudo rsync -a --delete static/ /opt/hana-web/static/
 sudo install -m 644 hana-web.service /etc/systemd/system/hana-web.service
 sudo systemctl daemon-reload
 sudo systemctl enable --now hana-web
@@ -121,4 +146,4 @@ sudo systemctl enable --now hana-web
 
 Cloudflare Tunnel (`cloudflared`) mengarahkan `hana.auraauvarose.my.id` ke `http://localhost:80`; konfigurasi tunnel dan kredensialnya tidak disimpan di repo ini.
 
-> Catatan: `app.py` menyajikan aset statis dari root, jadi tautan stylesheet harus `/style.css` (bukan `/static/style.css`).
+> Catatan: `app.py` menyajikan aset statis dari root. Jangan mengedit `static/` langsung — ubah `web/src` lalu build ulang. Aset Vite memakai nama ber-hash, jadi cache Cloudflare tidak perlu dibersihkan setiap deploy.

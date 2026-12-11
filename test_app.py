@@ -121,10 +121,11 @@ class HanaSiteTest(unittest.TestCase):
         status, body = self.get("/")
         self.assertEqual(status, 200)
         self.assertIn("Hana", body)
-        status, _ = self.get("/log")
+        self.assertIn('id="root"', body)
+        self.assertIn("/assets/", body)
+        status, body = self.get("/log")
         self.assertEqual(status, 200)
-        status, _ = self.get("/app.js")
-        self.assertEqual(status, 200)
+        self.assertIn('id="root"', body)
 
 
 if __name__ == "__main__":

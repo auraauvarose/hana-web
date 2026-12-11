@@ -2,3 +2,7 @@ __pycache__/
 .preview/
 *.py[cod]
 .DS_Store
+web/node_modules/
+web/.vite/
+web/dist/
+web/tsconfig.tsbuildinfo
