@@ -105,6 +105,7 @@
       const p = max > 0 ? Math.min(1, doc.scrollTop / max) : 0;
       if (bar) bar.style.transform = `scaleX(${p})`;
       if (head) head.classList.toggle("is-scrolled", doc.scrollTop > 8);
+      doc.style.setProperty("--scrollp", p.toFixed(4));
       ticking = false;
     };
     const onScroll = () => { if (!ticking) { ticking = true; requestAnimationFrame(paint); } };
@@ -165,6 +166,46 @@
         btn.append(dot);
         setTimeout(() => dot.remove(), 700);
       });
+    });
+  }
+
+  function notifyVisit() {
+    const ref = document.referrer && !document.referrer.startsWith(location.origin)
+      ? document.referrer : "";
+    const body = JSON.stringify({ path: location.pathname + location.search, referrer: ref });
+    try {
+      fetch("/api/visit", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body,
+        keepalive: true,
+      }).catch(() => {});
+    } catch (_) {}
+  }
+
+  function initTheme() {
+    const root = document.documentElement;
+    const btn = $("#theme-toggle");
+    const meta = $("#theme-color");
+    const sync = () => {
+      const dark = root.dataset.theme === "dark";
+      if (btn) {
+        btn.setAttribute("aria-pressed", dark ? "true" : "false");
+        btn.setAttribute("aria-label", dark ? "Aktifkan mode terang" : "Aktifkan mode gelap");
+        btn.title = dark ? "Mode terang" : "Mode gelap";
+      }
+      if (meta) meta.content = dark ? "#14110c" : "#f5f1e8";
+    };
+    sync();
+    if (!btn) return;
+    btn.addEventListener("click", () => {
+      const dark = root.dataset.theme !== "dark";
+      root.classList.add("theme-switching");
+      if (dark) root.dataset.theme = "dark";
+      else delete root.dataset.theme;
+      try { localStorage.setItem("hana-theme", dark ? "dark" : "light"); } catch (_) {}
+      sync();
+      setTimeout(() => root.classList.remove("theme-switching"), 700);
     });
   }
 
@@ -409,10 +450,12 @@
     });
   }
 
+  initTheme();
   initScrollUI();
   initReveal();
   initRipple();
   initScrollSpy();
+  setTimeout(notifyVisit, 400);
 
   if (page === "home") loadHome();
   if (page === "log") {

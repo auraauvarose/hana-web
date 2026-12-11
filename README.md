@@ -14,7 +14,8 @@ Halaman utama berisi penjelasan bot, kemampuan, daftar slash command, cara memas
 - Panduan pemasangan dan daftar perintah.
 - Dasbor log: filter tingkat, pencarian baris, dan auto-refresh.
 - Riwayat percakapan yang tersimpan di database bot.
-- Tema light dengan animasi scroll; menghormati `prefers-reduced-motion`.
+- Tema light & gelap dengan toggle (pilihan tersimpan di browser), transisi warna yang halus, animasi scroll penuh; menghormati `prefers-reduced-motion`.
+- Notifikasi Telegram setiap ada pengunjung baru (opsional, dedup per IP 6 jam).
 
 ## Arsitektur
 
@@ -26,7 +27,9 @@ Discord  ──→  ai-discord-bot (VPS /opt/ai-bot)
                                                           ▼
 Browser ──→ Cloudflare ──→ hana-web (Python stdlib, :80)
                               ├── static/  (HTML, CSS, JS)
-                              └── /api/*   (status, overview, logs, chat)
+                              └── /api/*   (status, overview, logs, chat, visit)
+                                                       │
+                                                       └── Telegram (opsional)
 ```
 
 - `app.py` — server HTTP memakai stdlib Python, tanpa dependensi eksternal.
@@ -42,9 +45,9 @@ app.py              server HTTP + API + pembacaan SQLite/journalctl
 static/
   index.html        halaman utama
   log.html          halaman log & aktivitas
-  style.css         tema light + animasi
-  app.js            data live, filter log, animasi scroll
-test_app.py         6 tes stdlib (unittest)
+  style.css         tema light/gelap + animasi
+  app.js            data live, filter log, tema, animasi scroll, kunjungan
+test_app.py         9 tes stdlib (unittest)
 hana-web.service    unit systemd untuk VPS
 ```
 
@@ -78,6 +81,8 @@ HANA_DB=/var/lib/ai-bot/reina.db HANA_SERVICE=ai-discord-bot HANA_PORT=8080 pyth
 | `HANA_PORT` | `8080` | Port (produksi: `80`) |
 | `HANA_CERT`, `HANA_KEY` | kosong | Opsional; aktifkan HTTPS langsung di server |
 | `HANA_DEMO` | kosong | `1` = data Discord contoh |
+| `TELEGRAM_BOT_TOKEN` | kosong | Token bot Telegram; notifikasi pengunjung (bisa juga lewat `HANA_ENV`) |
+| `TELEGRAM_CHAT_ID` | kosong | Chat/tujuan notifikasi Telegram |
 
 ## API
 
@@ -87,8 +92,11 @@ HANA_DB=/var/lib/ai-bot/reina.db HANA_SERVICE=ai-discord-bot HANA_PORT=8080 pyth
 | `GET /api/overview` | Statistik, grafik aktivitas, server, pengaturan |
 | `GET /api/logs?lines=300` | Baris log terbaru |
 | `GET /api/chat?limit=30&q=` | Riwayat percakapan (opsional cari) |
+| `POST /api/visit` | Dipanggil browser saat halaman dibuka; kirim notifikasi Telegram |
 
 Semua respons JSON `{"ok": true, ...}`; error memakai status HTTP 400/404.
+
+`POST /api/visit` menerima `{"path": "/", "referrer": "..."}` dari `app.js` (bukan dari halaman statis), lalu mengirim IP, perangkat, perkiraan lokasi (header Cloudflare), dan halaman ke Telegram. Bila token/chat kosong, fitur ini diam-diam nonaktif. Satu IP hanya dikirim sekali per 6 jam.
 
 ## Tes
 
@@ -96,7 +104,7 @@ Semua respons JSON `{"ok": true, ...}`; error memakai status HTTP 400/404.
 python3 test_app.py
 ```
 
-Tes membuat database dan file log sementara, menjalankan server di port acak, lalu memeriksa halaman, API, parsing log, dan filter percakapan. Tidak menyentuh data produksi.
+Tes membuat database dan file log sementara, menjalankan server di port acak, lalu memeriksa halaman, API, parsing log, filter percakapan, dedup kunjungan, dan format pesan Telegram. Tidak menyentuh data produksi dan tidak mengirim pesan Telegram (token dikosongkan saat tes).
 
 ## Deploy
 

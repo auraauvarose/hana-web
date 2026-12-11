@@ -48,7 +48,8 @@ class HanaSiteTest(unittest.TestCase):
     def setUpClass(cls):
         seed()
         os.environ.update(HANA_DB=str(DB), HANA_LOG_FILE=str(LOG), HANA_DEMO="1",
-                          HANA_ENV=str(TMP / "none.env"))
+                          HANA_ENV=str(TMP / "none.env"),
+                          TELEGRAM_BOT_TOKEN="", TELEGRAM_CHAT_ID="")
         cls.mod = importlib.import_module("app")
         importlib.reload(cls.mod)
         cls.srv = ThreadingHTTPServer(("127.0.0.1", 0), cls.mod.Handler)
@@ -92,6 +93,29 @@ class HanaSiteTest(unittest.TestCase):
         self.assertEqual(data["total"], 2)
         self.assertEqual(data["users"], 2)
         self.assertEqual(data["settings"]["gaya"]["guild:123"], "yandere")
+
+    def test_visit_message(self):
+        text = self.mod.visit_message("1.2.3.4", "/log", "https://google.com",
+                                      "Samsung", "Mobile", "Chrome", "ID - Jakarta")
+        self.assertIn("👀 Ada yang membuka website Hana", text)
+        self.assertIn("IP        : 1.2.3.4", text)
+        self.assertIn("Halaman   : /log", text)
+        self.assertIn("Lokasi    : ID - Jakarta", text)
+        self.assertIn("Referer   : https://google.com", text)
+
+    def test_visit_dedup(self):
+        self.assertTrue(self.mod.should_notify("9.9.9.9", 1000))
+        self.assertFalse(self.mod.should_notify("9.9.9.9", 1001))
+        self.assertTrue(self.mod.should_notify("9.9.9.9", 1000 + 6 * 3600 + 1))
+
+    def test_visit_endpoint(self):
+        req = urllib.request.Request(
+            f"http://127.0.0.1:{self.port}/api/visit",
+            data=json.dumps({"path": "/", "referrer": ""}).encode(),
+            headers={"Content-Type": "application/json"}, method="POST")
+        with urllib.request.urlopen(req, timeout=5) as res:
+            self.assertEqual(res.status, 200)
+            self.assertEqual(json.loads(res.read())["ok"], True)
 
     def test_pages(self):
         status, body = self.get("/")

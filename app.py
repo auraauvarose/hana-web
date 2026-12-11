@@ -6,9 +6,11 @@ import re
 import sqlite3
 import ssl
 import subprocess
+import sys
+import threading
 import time
 import urllib.request
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, urlparse
@@ -26,6 +28,9 @@ PORT = int(os.environ.get("HANA_PORT", "8080"))
 DEMO = os.environ.get("HANA_DEMO") == "1"
 WIB = "+7 hours"
 START = time.time()
+VISIT_DEDUP = 6 * 60 * 60
+_visit_seen = {}
+_visit_lock = threading.Lock()
 
 MIME = {
     ".html": "text/html; charset=utf-8",
@@ -51,6 +56,145 @@ def read_env(path):
     except OSError:
         pass
     return out
+
+
+def config(name):
+    """Env proses dulu, lalu /etc/ai-bot.env. Nilai tidak pernah dicetak."""
+    if name in os.environ:
+        return os.environ[name].strip()
+    return read_env(ENV_FILE).get(name, "").strip()
+
+
+def client_ip(headers, fallback):
+    for key in ("CF-Connecting-IP", "X-Forwarded-For", "X-Real-IP"):
+        value = (headers.get(key) or "").split(",")[0].strip()
+        if value:
+            return value[:64]
+    return (fallback or "unknown")[:64]
+
+
+def ua_info(ua, model=""):
+    low = (ua or "").lower()
+    if "ipad" in low or "tablet" in low:
+        device = "Tablet"
+    elif "iphone" in low or "mobile" in low or "android" in low:
+        device = "Mobile"
+    else:
+        device = "Desktop"
+
+    brand = (model or "").strip().strip('"')
+    probes = (
+        ("iPhone", ("iphone",)), ("iPad", ("ipad",)), ("Samsung", ("samsung", "sm-")),
+        ("Xiaomi", ("xiaomi", "redmi", "mi 1", "mi 9", "mi a")), ("POCO", ("poco",)),
+        ("OPPO", ("oppo", "cph")), ("vivo", ("vivo",)), ("realme", ("realme",)),
+        ("Huawei", ("huawei", "hmscore")), ("HONOR", ("honor",)), ("Pixel", ("pixel",)),
+        ("OnePlus", ("oneplus",)), ("Asus", ("asus",)), ("Lenovo", ("lenovo",)),
+        ("Motorola", ("motorola", "moto ")), ("Infinix", ("infinix",)),
+    )
+    if not brand:
+        for label, needles in probes:
+            if any(n in low for n in needles):
+                brand = label
+                break
+    if not brand:
+        brand = "Tidak terdeteksi"
+
+    if "edg/" in low:
+        browser = "Edge"
+    elif "opr/" in low or "opera" in low:
+        browser = "Opera"
+    elif "firefox/" in low or "fxios" in low:
+        browser = "Firefox"
+    elif "chrome/" in low or "crios" in low:
+        browser = "Chrome"
+    elif "safari/" in low:
+        browser = "Safari"
+    else:
+        browser = "Browser"
+    return brand, device, browser
+
+
+def visit_location(headers):
+    country = (headers.get("CF-IPCountry") or "").strip().upper()
+    region = (headers.get("CF-IPRegion") or "").strip()
+    city = (headers.get("CF-IPCity") or "").strip()
+    parts = [p for p in (country, region, city) if p]
+    return " - ".join(parts) if parts else "Tidak terdeteksi"
+
+
+MONTHS_ID = ("Jan", "Feb", "Mar", "Apr", "Mei", "Jun",
+             "Jul", "Agu", "Sep", "Okt", "Nov", "Des")
+
+
+def visit_message(ip, path, referrer, brand, device, browser, location):
+    now = datetime.now(timezone(timedelta(hours=7)))
+    when = f"{now.day:02d} {MONTHS_ID[now.month - 1]} {now.year}, {now:%H.%M} WIB"
+    lines = [
+        "👀 Ada yang membuka website Hana",
+        "",
+        f"Waktu     : {when}",
+        f"IP        : {ip}",
+        f"Merek     : {brand}",
+        f"Perangkat : {device} · {browser}",
+        f"Lokasi    : {location}",
+        f"Halaman   : {path}",
+    ]
+    if referrer:
+        lines.append(f"Referer   : {referrer}")
+    return "\n".join(lines)
+
+
+def should_notify(ip, now=None):
+    now = time.time() if now is None else now
+    with _visit_lock:
+        last = _visit_seen.get(ip, 0)
+        if last and now - last < VISIT_DEDUP:
+            return False
+        _visit_seen[ip] = now
+        if len(_visit_seen) > 5000:
+            cutoff = now - VISIT_DEDUP
+            for key, stamp in list(_visit_seen.items()):
+                if stamp < cutoff:
+                    del _visit_seen[key]
+        return True
+
+
+def send_telegram(text):
+    token = config("TELEGRAM_BOT_TOKEN")
+    chat_id = config("TELEGRAM_CHAT_ID")
+    if not token or not chat_id:
+        return
+    payload = json.dumps({
+        "chat_id": chat_id,
+        "text": text,
+        "disable_web_page_preview": True,
+    }).encode("utf-8")
+    req = urllib.request.Request(
+        f"https://api.telegram.org/bot{token}/sendMessage",
+        data=payload,
+        headers={"Content-Type": "application/json"},
+    )
+    try:
+        with urllib.request.urlopen(req, timeout=5) as res:
+            if res.status == 200:
+                print("telegram: terkirim", file=sys.stderr)
+            else:
+                print(f"telegram: HTTP {res.status}", file=sys.stderr)
+    except Exception as exc:
+        # Nama kelas saja; URL berisi token jangan dicetak.
+        print(f"telegram: {type(exc).__name__}", file=sys.stderr)
+
+
+def notify_visit(ip, path, referrer, ua, model, headers):
+    if not ip or ip == "unknown":
+        return
+    if not config("TELEGRAM_BOT_TOKEN") or not config("TELEGRAM_CHAT_ID"):
+        return
+    if not should_notify(ip):
+        return
+    brand, device, browser = ua_info(ua, model)
+    send_telegram(visit_message(ip, path, referrer, brand, device, browser,
+                                visit_location(headers)))
 
 
 def query(sql, args=()):
@@ -247,6 +391,36 @@ class Handler(BaseHTTPRequestHandler):
 
     def send_json(self, payload, status=200):
         self.send_body(json_bytes(payload), "application/json; charset=utf-8", status)
+
+    def do_POST(self):
+        url = urlparse(self.path)
+        if url.path.rstrip("/") != "/api/visit":
+            return self.send_json({"ok": False, "error": "not found"}, 404)
+        try:
+            length = min(int(self.headers.get("Content-Length") or 0), 4096)
+        except ValueError:
+            length = 0
+        raw = self.rfile.read(length) if length else b"{}"
+        try:
+            body = json.loads(raw.decode("utf-8") or "{}")
+        except (UnicodeDecodeError, json.JSONDecodeError):
+            body = {}
+        if not isinstance(body, dict):
+            body = {}
+
+        path = str(body.get("path") or "/")[:200]
+        if not path.startswith("/"):
+            path = "/"
+        referrer = " ".join(str(body.get("referrer") or "").split())[:200]
+        ua = self.headers.get("User-Agent") or ""
+        model = (body.get("model") or "").strip()[:80]
+        ip = client_ip(self.headers, self.client_address[0])
+        threading.Thread(
+            target=notify_visit,
+            args=(ip, path, referrer, ua, model, self.headers),
+            daemon=True,
+        ).start()
+        return self.send_json({"ok": True})
 
     def do_GET(self):
         url = urlparse(self.path)
