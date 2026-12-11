@@ -103,9 +103,10 @@ Tes membuat database dan file log sementara, menjalankan server di port acak, la
 Produksi berjalan di VPS:
 
 ```bash
-sudo install -d /opt/hana-web
-sudo cp -r app.py static hana-web.service /opt/hana-web/
-sudo cp hana-web.service /etc/systemd/system/
+sudo install -d /opt/hana-web/static
+sudo install -m 644 app.py /opt/hana-web/app.py
+sudo cp -r static/. /opt/hana-web/static/
+sudo install -m 644 hana-web.service /etc/systemd/system/hana-web.service
 sudo systemctl daemon-reload
 sudo systemctl enable --now hana-web
 ```
