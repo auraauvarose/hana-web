@@ -658,8 +658,8 @@ html.theme-switching *::after {
   body::before, .portrait-frame { animation: none; }
   .anim main { animation: pageIn .35s ease both; }
   .anim [data-reveal] {
-    opacity: 0; transform: translateY(10px); filter: none;
-    transition: opacity .35s ease, transform .35s ease;
+    opacity: 0; transform: translateY(18px); filter: none;
+    transition: opacity .5s ease, transform .5s ease;
   }
   .anim [data-reveal].is-in { opacity: 1; transform: none; }
   html.theme-switching * { transition: color .25s ease, background-color .25s ease, border-color .25s ease !important; }
