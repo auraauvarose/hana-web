@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
+import type { FormEvent } from "react";
 import { api, fmt } from "../lib/api";
 import type { ChatMessage, LogLevel, LogLine, Overview, ServiceStatus } from "../lib/types";
 import { Arrow, TickerNumber } from "./ui";
@@ -18,6 +19,10 @@ function initialTab(): Tab {
 }
 
 export function Log({ service }: { service: ServiceStatus | null }) {
+  const [admin, setAdmin] = useState<boolean | null>(null);
+  const [password, setPassword] = useState("");
+  const [authError, setAuthError] = useState("");
+  const [authBusy, setAuthBusy] = useState(false);
   const [tab, setTab] = useState<Tab>(initialTab);
   const [logs, setLogs] = useState<LogLine[]>([]);
   const [chat, setChat] = useState<ChatMessage[]>([]);
@@ -34,6 +39,29 @@ export function Log({ service }: { service: ServiceStatus | null }) {
   useEffect(() => {
     let alive = true;
     api
+      .session()
+      .then((data) => {
+        if (alive) setAdmin(Boolean(data.admin));
+      })
+      .catch(() => {
+        if (alive) setAdmin(false);
+      });
+    return () => {
+      alive = false;
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!admin) return;
+    const nodes = [...document.querySelectorAll<HTMLElement>("[data-reveal]:not(.is-in)")];
+    const timer = window.setTimeout(() => nodes.forEach((node) => node.classList.add("is-in")), 80);
+    return () => window.clearTimeout(timer);
+  }, [admin]);
+
+  useEffect(() => {
+    if (!admin) return;
+    let alive = true;
+    api
       .overview()
       .then((data) => {
         if (alive) setOverview(data);
@@ -42,7 +70,7 @@ export function Log({ service }: { service: ServiceStatus | null }) {
     return () => {
       alive = false;
     };
-  }, []);
+  }, [admin]);
 
   useEffect(() => {
     const timer = window.setTimeout(() => setAppliedQuery(query.trim()), 320);
@@ -57,6 +85,7 @@ export function Log({ service }: { service: ServiceStatus | null }) {
   }, [tab]);
 
   const load = useCallback(async () => {
+    if (!admin) return;
     setError("");
     try {
       if (tab === "console") {
@@ -67,23 +96,55 @@ export function Log({ service }: { service: ServiceStatus | null }) {
         setChat(Array.isArray(data.messages) ? data.messages : []);
       }
       setUpdated(fmt.stamp());
-    } catch {
+    } catch (err) {
+      if (err instanceof Error && err.message === "HTTP 401") {
+        setAdmin(false);
+        setAuthError("Sesi admin berakhir. Masuk lagi untuk melihat log.");
+        return;
+      }
       setError("Gagal memuat data. Periksa koneksi lalu muat ulang.");
     } finally {
       setLoading(false);
     }
-  }, [tab, appliedQuery]);
+  }, [admin, tab, appliedQuery]);
 
   useEffect(() => {
+    if (!admin) {
+      setLoading(false);
+      return;
+    }
     setLoading(true);
     void load();
-  }, [load, nonce]);
+  }, [admin, load, nonce]);
 
   useEffect(() => {
-    if (!auto) return;
+    if (!auto || !admin) return;
     const timer = window.setInterval(() => void load(), 5000);
     return () => window.clearInterval(timer);
-  }, [auto, load]);
+  }, [admin, auto, load]);
+
+  async function handleLogin(event: FormEvent) {
+    event.preventDefault();
+    setAuthBusy(true);
+    setAuthError("");
+    try {
+      await api.login(password);
+      setPassword("");
+      setAdmin(true);
+    } catch {
+      setAuthError("Sandi salah. Coba lagi.");
+    } finally {
+      setAuthBusy(false);
+    }
+  }
+
+  async function handleLogout() {
+    await api.logout().catch(() => {});
+    setAdmin(false);
+    setChat([]);
+    setLogs([]);
+    setAuthError("");
+  }
 
   const errors = useMemo(() => logs.filter((line) => line.lvl === "error").length, [logs]);
 
@@ -96,6 +157,26 @@ export function Log({ service }: { service: ServiceStatus | null }) {
     });
   }, [logs, level, query]);
 
+  if (admin === null) {
+    return (
+      <main className="page log-page">
+        <p className="log-empty">Memeriksa sesi admin…</p>
+      </main>
+    );
+  }
+
+  if (!admin) {
+    return (
+      <AdminGate
+        password={password}
+        error={authError}
+        busy={authBusy}
+        onPassword={setPassword}
+        onSubmit={handleLogin}
+      />
+    );
+  }
+
   return (
     <main className="page log-page">
       <section className="log-head" aria-labelledby="log-title">
@@ -104,18 +185,19 @@ export function Log({ service }: { service: ServiceStatus | null }) {
           <span className="vertical-label">LOG</span>
         </div>
         <div className="log-head-copy">
-          <p className="kicker" data-reveal>JENDELA / BELAKANG LAYAR</p>
+          <p className="kicker" data-reveal>ADMIN / JENDELA BELAKANG LAYAR</p>
           <h1 id="log-title" data-reveal>
-            Log &amp;<br /><em>aktivitas.</em>
+            Log &amp;<br /><em>percakapan.</em>
           </h1>
           <p className="log-deck" data-reveal>
-            Keluaran layanan yang sedang berjalan dan percakapan yang tersimpan — apa adanya, tanpa hiasan.
+            Konsol layanan dan isi percakapan yang tersimpan — hanya untuk admin Hana.
           </p>
         </div>
         <aside className="log-head-aside" data-reveal>
           <span className="kicker">SUMBER</span>
           <p><code>journalctl</code><br /><code>ai-discord-bot</code></p>
           <span className="log-live"><i aria-hidden="true" />{auto ? "MEMANTAU TIAP 5 DETIK" : "AUTO MATI"}</span>
+          <button type="button" className="admin-out" onClick={handleLogout}>KELUAR ADMIN</button>
         </aside>
       </section>
 
@@ -249,6 +331,66 @@ export function Log({ service }: { service: ServiceStatus | null }) {
           <span>Baca-saja. Tidak bisa membalas atau menghapus dari sini.</span>
           <a className="text-link" href="/">Kembali ke profil <Arrow /></a>
         </footer>
+      </section>
+    </main>
+  );
+}
+
+
+function AdminGate({
+  password,
+  error,
+  busy,
+  onPassword,
+  onSubmit,
+}: {
+  password: string;
+  error: string;
+  busy: boolean;
+  onPassword: (value: string) => void;
+  onSubmit: (event: FormEvent) => void;
+}) {
+  return (
+    <main className="page log-page admin-gate">
+      <section className="admin-gate-inner" aria-labelledby="admin-title">
+        <div className="admin-gate-meta" aria-hidden="true">
+          <span className="section-no">08</span>
+          <span className="vertical-label">TERBATAS</span>
+        </div>
+        <div className="admin-gate-copy">
+          <p className="kicker">HALAMAN / KHUSUS ADMIN</p>
+          <h1 id="admin-title">
+            Log &amp;<br /><em>percakapan.</em>
+          </h1>
+          <p className="log-deck">
+            Konsol layanan dan isi percakapan Hana. Masukkan sandi admin untuk membuka.
+          </p>
+          <form className="admin-form" onSubmit={onSubmit}>
+            <label htmlFor="admin-password">Sandi admin</label>
+            <div className="admin-form-row">
+              <input
+                id="admin-password"
+                type="password"
+                value={password}
+                onChange={(event) => onPassword(event.target.value)}
+                placeholder="••••••••"
+                autoComplete="current-password"
+                autoFocus
+                required
+              />
+              <button className="button" type="submit" disabled={busy}>
+                {busy ? "MEMERIKSA…" : "MASUK"} <Arrow />
+              </button>
+            </div>
+          </form>
+          {error ? <p className="log-error" role="alert">{error}</p> : null}
+          <p className="admin-hint">Log ini tidak ditampilkan di halaman publik.</p>
+        </div>
+        <aside className="admin-gate-aside">
+          <span className="kicker">AKSES</span>
+          <p>Konsol layanan<br />Percakapan tersimpan</p>
+          <span className="log-live"><i aria-hidden="true" />PRIVAT</span>
+        </aside>
       </section>
     </main>
   );

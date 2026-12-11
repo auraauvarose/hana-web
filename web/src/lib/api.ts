@@ -22,6 +22,14 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
 export const api = {
   status: () => request<StatusResponse>("/api/status"),
   overview: () => request<Overview & { ok: boolean }>("/api/overview"),
+  session: () => request<{ ok: boolean; admin: boolean }>("/api/session"),
+  login: (password: string) =>
+    request<{ ok: boolean }>("/api/login", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ password }),
+    }),
+  logout: () => request<{ ok: boolean }>("/api/logout", { method: "POST" }),
   logs: (lines = 400) => request<{ ok: boolean; lines: LogLine[] }>(`/api/logs?lines=${lines}`),
   chat: (limit = 80, q = "") =>
     request<{ ok: boolean; messages: ChatMessage[] }>(

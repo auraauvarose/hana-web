@@ -1,5 +1,7 @@
 #!/usr/bin/env python3
 """Hana — situs profil + dasbor log. Hanya stdlib, tanpa dependensi."""
+import hashlib
+import hmac
 import json
 import os
 import re
@@ -63,6 +65,43 @@ def config(name):
     if name in os.environ:
         return os.environ[name].strip()
     return read_env(ENV_FILE).get(name, "").strip()
+
+
+ADMIN_PASSWORD = config("HANA_ADMIN_PASSWORD") or "hana666"
+ADMIN_SECRET = config("HANA_ADMIN_SECRET") or ("hana-admin::" + ADMIN_PASSWORD)
+ADMIN_COOKIE = "hana_admin"
+ADMIN_TTL = 12 * 60 * 60
+
+def admin_token(now=None):
+    exp = int(now if now is not None else time.time()) + ADMIN_TTL
+    payload = str(exp)
+    sig = hmac.new(ADMIN_SECRET.encode(), payload.encode(), hashlib.sha256).hexdigest()[:40]
+    return f"{payload}.{sig}"
+
+
+def admin_valid(token):
+    try:
+        payload, sig = (token or "").split(".", 1)
+        exp = int(payload)
+    except (TypeError, ValueError):
+        return False
+    want = hmac.new(ADMIN_SECRET.encode(), payload.encode(), hashlib.sha256).hexdigest()[:40]
+    return exp >= int(time.time()) and hmac.compare_digest(sig, want)
+
+
+def admin_from_headers(headers):
+    for part in (headers.get("Cookie") or "").split(";"):
+        name, _, value = part.strip().partition("=")
+        if name == ADMIN_COOKIE and admin_valid(value):
+            return True
+    return False
+
+
+def admin_cookie(token, max_age=ADMIN_TTL, secure=False):
+    bits = [f"{ADMIN_COOKIE}={token}", "Path=/", "HttpOnly", "SameSite=Lax", f"Max-Age={max_age}"]
+    if secure:
+        bits.append("Secure")
+    return "; ".join(bits)
 
 
 def client_ip(headers, fallback):
@@ -395,22 +434,21 @@ class Handler(BaseHTTPRequestHandler):
     def log_message(self, fmt, *args):
         pass
 
-    def send_body(self, body, ctype, status=200, cache="no-store"):
+    def send_body(self, body, ctype, status=200, cache="no-store", headers=None):
         self.send_response(status)
         self.send_header("Content-Type", ctype)
         self.send_header("Content-Length", str(len(body)))
         self.send_header("Cache-Control", cache)
         self.send_header("X-Content-Type-Options", "nosniff")
+        for name, value in headers or ():
+            self.send_header(name, value)
         self.end_headers()
         self.wfile.write(body)
 
-    def send_json(self, payload, status=200):
-        self.send_body(json_bytes(payload), "application/json; charset=utf-8", status)
+    def send_json(self, payload, status=200, headers=None):
+        self.send_body(json_bytes(payload), "application/json; charset=utf-8", status, headers=headers)
 
-    def do_POST(self):
-        url = urlparse(self.path)
-        if url.path.rstrip("/") != "/api/visit":
-            return self.send_json({"ok": False, "error": "not found"}, 404)
+    def read_json(self):
         try:
             length = min(int(self.headers.get("Content-Length") or 0), 4096)
         except ValueError:
@@ -420,8 +458,30 @@ class Handler(BaseHTTPRequestHandler):
             body = json.loads(raw.decode("utf-8") or "{}")
         except (UnicodeDecodeError, json.JSONDecodeError):
             body = {}
-        if not isinstance(body, dict):
-            body = {}
+        return body if isinstance(body, dict) else {}
+
+    def do_POST(self):
+        url = urlparse(self.path)
+        path = url.path.rstrip("/") or "/"
+        body = self.read_json()
+
+        if path == "/api/login":
+            password = str(body.get("password") or "")
+            if hmac.compare_digest(password.encode(), ADMIN_PASSWORD.encode()):
+                token = admin_token()
+                secure = (self.headers.get("X-Forwarded-Proto") or "").lower() == "https"
+                return self.send_json({"ok": True}, headers=[("Set-Cookie", admin_cookie(token, secure=secure))])
+            time.sleep(0.15)
+            return self.send_json({"ok": False, "error": "sandi salah"}, 401)
+
+        if path == "/api/logout":
+            return self.send_json(
+                {"ok": True},
+                headers=[("Set-Cookie", admin_cookie("", max_age=0))],
+            )
+
+        if path != "/api/visit":
+            return self.send_json({"ok": False, "error": "not found"}, 404)
 
         path = str(body.get("path") or "/")[:200]
         if not path.startswith("/"):
@@ -446,6 +506,10 @@ class Handler(BaseHTTPRequestHandler):
                 return self.send_json({"ok": True, "service": service_status()})
             if path == "/api/overview":
                 return self.send_json({"ok": True, **overview()})
+            if path == "/api/session":
+                return self.send_json({"ok": True, "admin": admin_from_headers(self.headers)})
+            if path in ("/api/logs", "/api/chat") and not admin_from_headers(self.headers):
+                return self.send_json({"ok": False, "error": "perlu sandi admin"}, 401)
             if path == "/api/logs":
                 n = int((qs.get("lines") or ["300"])[0])
                 return self.send_json({"ok": True, "lines": logs(n)})
@@ -462,7 +526,7 @@ class Handler(BaseHTTPRequestHandler):
     def serve_static(self, path):
         if path in ("/", "/index.html"):
             file = STATIC / "index.html"
-        elif path in ("/log", "/log/"):
+        elif path in ("/log", "/log/", "/admin", "/admin/"):
             file = STATIC / "log.html"
         else:
             rel = path.lstrip("/")

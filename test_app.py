@@ -7,6 +7,7 @@ import sqlite3
 import tempfile
 import threading
 import unittest
+import urllib.error
 import urllib.request
 from http.server import ThreadingHTTPServer
 from pathlib import Path
@@ -55,13 +56,38 @@ class HanaSiteTest(unittest.TestCase):
         cls.srv = ThreadingHTTPServer(("127.0.0.1", 0), cls.mod.Handler)
         cls.port = cls.srv.server_address[1]
         threading.Thread(target=cls.srv.serve_forever, daemon=True).start()
+        cls.cookie = cls.login("hana666")
 
     @classmethod
     def tearDownClass(cls):
         cls.srv.shutdown()
 
-    def get(self, path):
-        with urllib.request.urlopen(f"http://127.0.0.1:{self.port}{path}", timeout=5) as res:
+    @classmethod
+    def login(cls, password):
+        req = urllib.request.Request(
+            f"http://127.0.0.1:{cls.port}/api/login",
+            data=json.dumps({"password": password}).encode(),
+            headers={"Content-Type": "application/json"}, method="POST")
+        with urllib.request.urlopen(req, timeout=5) as res:
+            cookie = (res.headers.get("Set-Cookie") or "").split(";", 1)[0]
+            if not cookie.startswith("hana_admin="):
+                raise AssertionError(f"cookie admin tidak terbentuk: {cookie!r}")
+            return cookie
+
+    def get(self, path, cookie=True):
+        headers = {"Cookie": self.cookie} if cookie and self.cookie else {}
+        req = urllib.request.Request(f"http://127.0.0.1:{self.port}{path}", headers=headers)
+        with urllib.request.urlopen(req, timeout=5) as res:
+            return res.status, res.read().decode()
+
+    def post(self, path, payload, cookie=""):
+        headers = {"Content-Type": "application/json"}
+        if cookie:
+            headers["Cookie"] = cookie
+        req = urllib.request.Request(
+            f"http://127.0.0.1:{self.port}{path}", data=json.dumps(payload).encode(),
+            headers=headers, method="POST")
+        with urllib.request.urlopen(req, timeout=5) as res:
             return res.status, res.read().decode()
 
     def test_status_online(self):
@@ -119,15 +145,33 @@ class HanaSiteTest(unittest.TestCase):
             self.assertEqual(res.status, 200)
             self.assertEqual(json.loads(res.read())["ok"], True)
 
+    def test_admin_required(self):
+        for path in ("/api/chat", "/api/logs"):
+            with self.assertRaises(urllib.error.HTTPError) as ctx:
+                self.get(path, cookie=False)
+            self.assertEqual(ctx.exception.code, 401)
+
+    def test_admin_login_and_session(self):
+        _, body = self.get("/api/session")
+        self.assertTrue(json.loads(body)["admin"])
+        _, body = self.get("/api/session", cookie=False)
+        self.assertFalse(json.loads(body)["admin"])
+
+    def test_wrong_password(self):
+        with self.assertRaises(urllib.error.HTTPError) as ctx:
+            self.post("/api/login", {"password": "salah"})
+        self.assertEqual(ctx.exception.code, 401)
+
     def test_pages(self):
         status, body = self.get("/")
         self.assertEqual(status, 200)
         self.assertIn("Hana", body)
         self.assertIn('id="root"', body)
         self.assertIn("/assets/", body)
-        status, body = self.get("/log")
-        self.assertEqual(status, 200)
-        self.assertIn('id="root"', body)
+        for path in ("/log", "/admin"):
+            status, body = self.get(path)
+            self.assertEqual(status, 200)
+            self.assertIn('id="root"', body)
 
 
 if __name__ == "__main__":

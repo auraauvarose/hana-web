@@ -159,7 +159,7 @@ export function Home({ service }: { service: ServiceStatus | null }) {
               Tambahkan ke Discord <Arrow />
             </a>
             <a className="text-link" href="#pasang">Cara memasang <Arrow /></a>
-            <a className="text-link" href="/log">Lihat log &amp; aktivitas <Arrow /></a>
+            <a className="text-link" href="/admin">Lihat log (admin) <Arrow /></a>
           </div>
         </div>
 
@@ -322,7 +322,7 @@ export function Home({ service }: { service: ServiceStatus | null }) {
           <div className="activity" data-reveal>
             <div className="activity-head">
               <span className="kicker">PERCAKAPAN TERBARU</span>
-              <a className="text-link" href="/log">Semua log <Arrow /></a>
+              <a className="text-link" href="/admin">Semua log (admin) <Arrow /></a>
             </div>
             {chat.length ? (
               <ol className="chat-list">

@@ -8,7 +8,7 @@ const NAV = [
   { href: "/#perintah", label: "Perintah" },
   { href: "/#pasang", label: "Pasang" },
   { href: "/#faq", label: "FAQ" },
-  { href: "/log", label: "Log" },
+  { href: "/admin", label: "Admin" },
 ];
 
 const TICKER = ["HANA", "BOT AI DISCORD", "NGOBROL", "BACA GAMBAR", "GAMBAR", "CATATAN SUARA", "MUSIK", "KEPRIBADIAN"];
@@ -80,7 +80,7 @@ export function Layout({
           <div className="header-inner">
             <div className="header-context">
               <a className="mobile-brand" href="/">HANA</a>
-              <span className="header-crumb">HANA / {page === "home" ? "PROFIL" : "LOG"}</span>
+              <span className="header-crumb">HANA / {page === "home" ? "PROFIL" : "ADMIN"}</span>
             </div>
 
             <nav className="nav" aria-label="Navigasi utama">
@@ -88,7 +88,7 @@ export function Layout({
                 <a
                   key={item.href}
                   href={item.href}
-                  aria-current={item.href === "/log" && page === "log" ? "page" : undefined}
+                  aria-current={item.href === "/admin" && page === "log" ? "page" : undefined}
                 >
                   {item.label}
                 </a>
@@ -127,7 +127,7 @@ export function Layout({
           <div className="footer-links">
             <a href="/#tentang">Tentang</a>
             <a href="/#perintah">Perintah</a>
-            <a href="/log">Log</a>
+            <a href="/admin">Admin</a>
             <a href="https://github.com/auraauvarose/hana-web" rel="noopener noreferrer">GitHub</a>
           </div>
           <span className="footer-note">Dibuat sendiri, dijalankan sendiri. 2026.</span>
