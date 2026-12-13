@@ -39,9 +39,15 @@ const FEATURES = [
     title: "Otak yang bisa diganti",
     desc: "/model memilih model bahasa untuk server. Cadangan otomatis kalau penyedia sedang sibuk.",
   },
+  {
+    key: "h",
+    title: "Pengaturan terpusat",
+    desc: "/setup membuka satu panel: kanal dan jam sapaan pagi & malam, model, kepribadian, dan mesin suara — hanya untuk pengelola server.",
+  },
 ];
 
 const COMMANDS = [
+  ["/setup", "Panel pengaturan server: kanal & jam sapaan, model, kepribadian, suara."],
   ["/tanya", "Bertanya apa saja tanpa menyebut nama Hana."],
   ["/gambar", "Meminta ilustrasi dari deskripsi teks."],
   ["/kepribadian", "Memilih gaya bicara Hana untuk seluruh server."],
@@ -67,7 +73,7 @@ const STEPS = [
   },
   {
     title: "Sapa Hana di channel",
-    body: "Mention @Hana atau pakai /tanya. Atur gaya dengan /kepribadian, otak dengan /model, suara dengan /type-voice. Selesai.",
+    body: "Mention @Hana atau pakai /tanya. Semua pengaturan ada di satu panel: /setup (kanal & jam sapaan, model, kepribadian, suara). Selesai.",
   },
 ];
 
@@ -86,7 +92,7 @@ const FAQ = [
   ],
   [
     "Bagaimana mengganti kepribadian?",
-    "Lewat /kepribadian; pilihan berlaku untuk semua member di server itu sampai diganti lagi. Siapa pun yang bisa memakai slash command bisa mengubahnya, jadi sebaiknya diatur di channel staf.",
+    "Lewat /setup (butuh izin Kelola Server): pilih kanalnya, jam sapaan pagi & malam, model, kepribadian, dan mesin suara dalam satu panel. Pilihan berlaku untuk semua member di server itu sampai diganti lagi; /kepribadian dan /model tetap bisa dipakai langsung kalau suka jalur cepat.",
   ],
   [
     "Apakah percakapan disimpan?",
@@ -241,7 +247,7 @@ export function Home({ service }: { service: ServiceStatus | null }) {
         <SectionHead
           no="04"
           label="PERINTAH"
-          title="Dua belas perintah. Sisanya cukup mention."
+          title="Tiga belas perintah. Sisanya cukup mention."
           deck="Tidak perlu menghafal menu. Perintah yang tersedia sesingkat percakapan di channel."
         />
         <table className="command-table" data-reveal>
