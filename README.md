@@ -19,6 +19,7 @@ Frontend ditulis dengan **TypeScript + React + Vite**; backend tetap Python stdl
 - Menu admin ber-sandi: konsol layanan (filter tingkat, pencarian, auto-refresh) dan riwayat percakapan.
 - API `/api/logs` dan `/api/chat` hanya bisa diakses dengan cookie sesi admin; halaman publik tidak memuat isi log.
 - Tema light & gelap dengan toggle (pilihan tersimpan di browser), transisi warna yang halus, animasi scroll penuh; menghormati `prefers-reduced-motion`.
+- Pilihan bahasa Indonesia / English lewat menu di header; pilihan tersimpan di browser dan seluruh teks halaman ikut berganti.
 - Notifikasi Telegram setiap ada pengunjung (opsional, tanpa dedup — refresh berulang juga dikirim).
 
 ## Arsitektur

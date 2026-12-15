@@ -1,5 +1,6 @@
 import { useCountUp } from "../lib/hooks";
 import { fmt } from "../lib/api";
+import { useI18n } from "../lib/i18n";
 
 export function Arrow({ className = "" }: { className?: string }) {
   return (
@@ -9,9 +10,20 @@ export function Arrow({ className = "" }: { className?: string }) {
   );
 }
 
+export function Rich({ text }: { text: string }) {
+  return (
+    <>
+      {text.split(/(\{[^}]+\})/g).map((part, index) =>
+        part.startsWith("{") && part.endsWith("}") ? <code key={index}>{part.slice(1, -1)}</code> : part,
+      )}
+    </>
+  );
+}
+
 export function TickerNumber({ value }: { value: number | null | undefined }) {
   const shown = useCountUp(value);
-  return <>{value === null || value === undefined ? "—" : fmt.number(shown ?? 0)}</>;
+  const { lang } = useI18n();
+  return <>{value === null || value === undefined ? "—" : fmt.number(shown ?? 0, lang)}</>;
 }
 
 export function SectionHead({

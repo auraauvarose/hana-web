@@ -47,35 +47,44 @@ export const api = {
 export const INVITE_URL =
   "https://discord.com/oauth2/authorize?client_id=1573994306413404190&permissions=2150747200&scope=bot%20applications.commands";
 
-const numFmt = new Intl.NumberFormat("id-ID");
+type Lang = "id" | "en";
+const localeOf = (lang: Lang = "id") => (lang === "en" ? "en-GB" : "id-ID");
+
 const WIB = "Asia/Jakarta";
 
 export const fmt = {
-  number: (value: number | null | undefined) =>
-    typeof value === "number" && Number.isFinite(value) ? numFmt.format(value) : "—",
+  number: (value: number | null | undefined, lang: Lang = "id") =>
+    typeof value === "number" && Number.isFinite(value) ? new Intl.NumberFormat(localeOf(lang)).format(value) : "—",
 
-  uptime: (sec: number | null | undefined) => {
+  uptime: (sec: number | null | undefined, lang: Lang = "id") => {
     if (!sec || sec < 0) return "—";
     const d = Math.floor(sec / 86400);
     const h = Math.floor((sec % 86400) / 3600);
     const m = Math.floor((sec % 3600) / 60);
+    if (lang === "en") {
+      if (d) return `${d}d`;
+      if (h) return `${h}h ${m}m`;
+      if (m) return `${m}m`;
+      return "just now";
+    }
     if (d) return `${d} hari`;
     if (h) return `${h} jam ${m} mnt`;
     if (m) return `${m} mnt`;
     return "baru saja";
   },
 
-  timeShort: (ts: number) => {
+  timeShort: (ts: number, lang: Lang = "id") => {
     const date = new Date(ts * 1000);
     const same = date.toDateString() === new Date().toDateString();
-    const clock = new Intl.DateTimeFormat("id-ID", {
+    const locale = localeOf(lang);
+    const clock = new Intl.DateTimeFormat(locale, {
       timeZone: WIB,
       hour: "2-digit",
       minute: "2-digit",
       hour12: false,
     }).format(date).replace(":", ".");
     if (same) return clock;
-    const day = new Intl.DateTimeFormat("id-ID", {
+    const day = new Intl.DateTimeFormat(locale, {
       timeZone: WIB,
       day: "numeric",
       month: "short",
@@ -83,11 +92,11 @@ export const fmt = {
     return `${day} · ${clock}`;
   },
 
-  isoTime: (iso: string) => {
+  isoTime: (iso: string, lang: Lang = "id") => {
     if (!iso) return "—";
     const date = new Date(iso);
     if (Number.isNaN(date.getTime())) return iso;
-    return new Intl.DateTimeFormat("id-ID", {
+    return new Intl.DateTimeFormat(localeOf(lang), {
       timeZone: WIB,
       hour: "2-digit",
       minute: "2-digit",
@@ -96,6 +105,6 @@ export const fmt = {
     }).format(date).replaceAll(":", ".");
   },
 
-  stamp: () =>
-    new Date().toLocaleTimeString("id-ID", { hour12: false, hour: "2-digit", minute: "2-digit" }),
+  stamp: (lang: Lang = "id") =>
+    new Date().toLocaleTimeString(localeOf(lang), { hour12: false, hour: "2-digit", minute: "2-digit" }),
 };

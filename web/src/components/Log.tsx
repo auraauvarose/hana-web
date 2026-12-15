@@ -1,24 +1,26 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import type { FormEvent } from "react";
 import { api, fmt } from "../lib/api";
+import { useI18n } from "../lib/i18n";
 import type { ChatMessage, LogLevel, LogLine, Overview, ServiceStatus } from "../lib/types";
 import { Arrow, TickerNumber } from "./ui";
 
 type Tab = "console" | "chat";
 type Level = "all" | LogLevel;
 
-const LEVELS: { value: Level; label: string }[] = [
-  { value: "all", label: "Semua tingkat" },
-  { value: "info", label: "INFO" },
-  { value: "warn", label: "WARN" },
-  { value: "error", label: "ERROR" },
-];
-
 function initialTab(): Tab {
   return new URLSearchParams(location.search).get("tab") === "chat" ? "chat" : "console";
 }
 
 export function Log({ service }: { service: ServiceStatus | null }) {
+  const { lang, t } = useI18n();
+  const L = t.log;
+  const levels: { value: Level; label: string }[] = [
+    { value: "all", label: L.levelAll },
+    { value: "info", label: "INFO" },
+    { value: "warn", label: "WARN" },
+    { value: "error", label: "ERROR" },
+  ];
   const [admin, setAdmin] = useState<boolean | null>(null);
   const [password, setPassword] = useState("");
   const [authError, setAuthError] = useState("");
@@ -95,18 +97,18 @@ export function Log({ service }: { service: ServiceStatus | null }) {
         const data = await api.chat(80, appliedQuery);
         setChat(Array.isArray(data.messages) ? data.messages : []);
       }
-      setUpdated(fmt.stamp());
+      setUpdated(fmt.stamp(lang));
     } catch (err) {
       if (err instanceof Error && err.message === "HTTP 401") {
         setAdmin(false);
-        setAuthError("Sesi admin berakhir. Masuk lagi untuk melihat log.");
+        setAuthError(L.sessionExpired);
         return;
       }
-      setError("Gagal memuat data. Periksa koneksi lalu muat ulang.");
+      setError(L.loadFailed);
     } finally {
       setLoading(false);
     }
-  }, [admin, tab, appliedQuery]);
+  }, [admin, tab, appliedQuery, lang, L.sessionExpired, L.loadFailed]);
 
   useEffect(() => {
     if (!admin) {
@@ -132,7 +134,7 @@ export function Log({ service }: { service: ServiceStatus | null }) {
       setPassword("");
       setAdmin(true);
     } catch {
-      setAuthError("Sandi salah. Coba lagi.");
+      setAuthError(L.wrongPassword);
     } finally {
       setAuthBusy(false);
     }
@@ -160,7 +162,7 @@ export function Log({ service }: { service: ServiceStatus | null }) {
   if (admin === null) {
     return (
       <main className="page log-page">
-        <p className="log-empty">Memeriksa sesi admin…</p>
+        <p className="log-empty">{L.checkingSession}</p>
       </main>
     );
   }
@@ -185,46 +187,46 @@ export function Log({ service }: { service: ServiceStatus | null }) {
           <span className="vertical-label">LOG</span>
         </div>
         <div className="log-head-copy">
-          <p className="kicker" data-reveal>ADMIN / JENDELA BELAKANG LAYAR</p>
+          <p className="kicker" data-reveal>{L.headKicker}</p>
           <h1 id="log-title" data-reveal>
-            Log &amp;<br /><em>percakapan.</em>
+            {L.titleA}<br /><em>{L.titleEm}</em>
           </h1>
           <p className="log-deck" data-reveal>
-            Konsol layanan dan isi percakapan yang tersimpan — hanya untuk admin Hana.
+            {L.headDeck}
           </p>
         </div>
         <aside className="log-head-aside" data-reveal>
-          <span className="kicker">SUMBER</span>
+          <span className="kicker">{L.source}</span>
           <p><code>journalctl</code><br /><code>ai-discord-bot</code></p>
-          <span className="log-live"><i aria-hidden="true" />{auto ? "MEMANTAU TIAP 5 DETIK" : "AUTO MATI"}</span>
-          <button type="button" className="admin-out" onClick={handleLogout}>KELUAR ADMIN</button>
+          <span className="log-live"><i aria-hidden="true" />{auto ? L.liveAuto : L.liveOff}</span>
+          <button type="button" className="admin-out" onClick={handleLogout}>{L.logout}</button>
         </aside>
       </section>
 
-      <section className="log-stats" aria-label="Ringkasan log">
+      <section className="log-stats" aria-label={L.statsAria}>
         <div className="stat">
           <span className={`stat-number stat-state ${service?.online ? "is-live" : ""}`}>
-            {service ? (service.online ? "Aktif" : "Mati") : "—"}
+            {service ? (service.online ? L.statActive : L.statDown) : "—"}
           </span>
-          <span className="stat-label">Status layanan</span>
+          <span className="stat-label">{L.statService}</span>
         </div>
         <div className="stat">
-          <span className="stat-number">{fmt.uptime(service?.uptime)}</span>
-          <span className="stat-label">Sejak online</span>
+          <span className="stat-number">{fmt.uptime(service?.uptime, lang)}</span>
+          <span className="stat-label">{L.statOnline}</span>
         </div>
         <div className="stat">
           <span className="stat-number"><TickerNumber value={overview?.total ?? null} /></span>
-          <span className="stat-label">Pesan tercatat</span>
+          <span className="stat-label">{L.statMessages}</span>
         </div>
         <div className="stat">
           <span className="stat-number"><TickerNumber value={errors} /></span>
-          <span className="stat-label">Galat di buffer</span>
+          <span className="stat-label">{L.statErrors}</span>
         </div>
       </section>
 
-      <section className="log-shell" aria-label="Log dan percakapan">
+      <section className="log-shell" aria-label={L.shellAria}>
         <div className="log-toolbar">
-          <div className="tabs" role="tablist" aria-label="Jenis log">
+          <div className="tabs" role="tablist" aria-label={L.tabsAria}>
             <button
               type="button"
               role="tab"
@@ -232,7 +234,7 @@ export function Log({ service }: { service: ServiceStatus | null }) {
               className={`tab ${tab === "console" ? "is-active" : ""}`}
               onClick={() => setTab("console")}
             >
-              Konsol <span>{logs.length || "—"}</span>
+              {L.tabConsole} <span>{logs.length || "—"}</span>
             </button>
             <button
               type="button"
@@ -241,17 +243,17 @@ export function Log({ service }: { service: ServiceStatus | null }) {
               className={`tab ${tab === "chat" ? "is-active" : ""}`}
               onClick={() => setTab("chat")}
             >
-              Percakapan <span>{overview?.total ? fmt.number(overview.total) : "—"}</span>
+              {L.tabChat} <span>{overview?.total ? fmt.number(overview.total, lang) : "—"}</span>
             </button>
           </div>
 
           <div className="log-controls">
             <label className="search">
-              <span className="sr-only">Cari baris</span>
+              <span className="sr-only">{L.searchAria}</span>
               <input
                 value={query}
                 onChange={(event) => setQuery(event.target.value)}
-                placeholder="Cari baris…"
+                placeholder={L.searchPlaceholder}
                 type="search"
                 autoComplete="off"
               />
@@ -259,9 +261,9 @@ export function Log({ service }: { service: ServiceStatus | null }) {
 
             {tab === "console" ? (
               <label className="select">
-                <span className="sr-only">Tingkat log</span>
+                <span className="sr-only">{L.levelAria}</span>
                 <select value={level} onChange={(event) => setLevel(event.target.value as Level)}>
-                  {LEVELS.map((item) => <option key={item.value} value={item.value}>{item.label}</option>)}
+                  {levels.map((item) => <option key={item.value} value={item.value}>{item.label}</option>)}
                 </select>
               </label>
             ) : null}
@@ -278,41 +280,44 @@ export function Log({ service }: { service: ServiceStatus | null }) {
             </button>
 
             <button type="button" className="refresh" onClick={() => setNonce((value) => value + 1)}>
-              <span className={loading ? "spin" : ""} aria-hidden="true">↻</span> Muat ulang
+              <span className={loading ? "spin" : ""} aria-hidden="true">↻</span> {L.reload}
             </button>
           </div>
         </div>
 
         <div className="log-meta">
-          <span>journalctl — ai-discord-bot · {tab === "console" ? `${filteredLogs.length} baris` : `${chat.length} pesan`}</span>
-          <span>{updated ? `diperbarui ${updated}` : "memuat…"}</span>
+          <span>
+            journalctl — ai-discord-bot ·{" "}
+            {tab === "console" ? `${filteredLogs.length} ${L.linesUnit}` : `${chat.length} ${L.messagesUnit}`}
+          </span>
+          <span>{updated ? `${L.updatedPrefix} ${updated}` : L.loadingShort}</span>
         </div>
 
         {error ? <p className="log-error" role="alert">{error}</p> : null}
 
         {tab === "console" ? (
           loading && !logs.length ? (
-            <p className="log-empty">Memuat log…</p>
+            <p className="log-empty">{L.loadingLogs}</p>
           ) : filteredLogs.length ? (
             <ol className="console">
               {filteredLogs.map((line, index) => (
                 <li className={`console-row is-${line.lvl}`} key={`${line.t}-${index}`}>
-                  <span className="console-time">{fmt.isoTime(line.t)}</span>
+                  <span className="console-time">{fmt.isoTime(line.t, lang)}</span>
                   <span className={`console-level level-${line.lvl}`}>{line.lvl}</span>
                   <span className="console-message">{line.m}</span>
                 </li>
               ))}
             </ol>
           ) : (
-            <p className="log-empty">Tidak ada baris yang cocok. Kosongkan pencarian atau ubah tingkat.</p>
+            <p className="log-empty">{L.emptyLogs}</p>
           )
         ) : loading && !chat.length ? (
-          <p className="log-empty">Memuat percakapan…</p>
+          <p className="log-empty">{L.loadingChat}</p>
         ) : chat.length ? (
           <ol className="chat-ledger">
             {chat.map((message, index) => (
               <li className={`log-chat-row ${message.role === "model" ? "is-hana" : "is-user"}`} key={`${message.uid}-${message.ts}-${index}`}>
-                <span className="log-chat-time">{fmt.timeShort(message.ts)}</span>
+                <span className="log-chat-time">{fmt.timeShort(message.ts, lang)}</span>
                 <div className="log-chat-body">
                   <div className="log-chat-head">
                     <strong>{message.nama || "?"}</strong>
@@ -324,12 +329,12 @@ export function Log({ service }: { service: ServiceStatus | null }) {
             ))}
           </ol>
         ) : (
-          <p className="log-empty">Belum ada percakapan yang cocok dengan pencarian.</p>
+          <p className="log-empty">{L.emptyChat}</p>
         )}
 
         <footer className="log-footnote">
-          <span>Baca-saja. Tidak bisa membalas atau menghapus dari sini.</span>
-          <a className="text-link" href="/">Kembali ke profil <Arrow /></a>
+          <span>{L.footnote}</span>
+          <a className="text-link" href="/">{L.backLink} <Arrow /></a>
         </footer>
       </section>
     </main>
@@ -350,23 +355,25 @@ function AdminGate({
   onPassword: (value: string) => void;
   onSubmit: (event: FormEvent) => void;
 }) {
+  const { t } = useI18n();
+  const L = t.log;
   return (
     <main className="page log-page admin-gate">
       <section className="admin-gate-inner" aria-labelledby="admin-title">
         <div className="admin-gate-meta" aria-hidden="true">
           <span className="section-no">08</span>
-          <span className="vertical-label">TERBATAS</span>
+          <span className="vertical-label">{L.gateVertical}</span>
         </div>
         <div className="admin-gate-copy">
-          <p className="kicker">HALAMAN / KHUSUS ADMIN</p>
+          <p className="kicker">{L.gateKicker}</p>
           <h1 id="admin-title">
-            Log &amp;<br /><em>percakapan.</em>
+            {L.titleA}<br /><em>{L.titleEm}</em>
           </h1>
           <p className="log-deck">
-            Konsol layanan dan isi percakapan Hana. Masukkan sandi admin untuk membuka.
+            {L.gateDeck}
           </p>
           <form className="admin-form" onSubmit={onSubmit}>
-            <label htmlFor="admin-password">Sandi admin</label>
+            <label htmlFor="admin-password">{L.passwordLabel}</label>
             <div className="admin-form-row">
               <input
                 id="admin-password"
@@ -379,17 +386,17 @@ function AdminGate({
                 required
               />
               <button className="button" type="submit" disabled={busy}>
-                {busy ? "MEMERIKSA…" : "MASUK"} <Arrow />
+                {busy ? L.checking : L.submit} <Arrow />
               </button>
             </div>
           </form>
           {error ? <p className="log-error" role="alert">{error}</p> : null}
-          <p className="admin-hint">Log ini tidak ditampilkan di halaman publik.</p>
+          <p className="admin-hint">{L.gateHint}</p>
         </div>
         <aside className="admin-gate-aside">
-          <span className="kicker">AKSES</span>
-          <p>Konsol layanan<br />Percakapan tersimpan</p>
-          <span className="log-live"><i aria-hidden="true" />PRIVAT</span>
+          <span className="kicker">{L.gateAccess}</span>
+          <p>{L.gateAside[0]}<br />{L.gateAside[1]}</p>
+          <span className="log-live"><i aria-hidden="true" />{L.gatePrivate}</span>
         </aside>
       </section>
     </main>
