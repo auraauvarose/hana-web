@@ -1,7 +1,13 @@
+import { useEffect, useRef, useState } from "react";
 import type { ReactNode } from "react";
 import type { Page, ServiceStatus, Theme } from "../lib/types";
 import { useI18n, type Lang } from "../lib/i18n";
 import { Arrow } from "./ui";
+
+const LANGS: { code: Lang; name: string; label: string }[] = [
+  { code: "id", name: "Bahasa Indonesia", label: "INDONESIA" },
+  { code: "en", name: "English", label: "ENGLISH" },
+];
 
 function Status({ service }: { service: ServiceStatus | null }) {
   const { t } = useI18n();
@@ -17,14 +23,77 @@ function Status({ service }: { service: ServiceStatus | null }) {
 
 function LangSelect() {
   const { lang, setLang, t } = useI18n();
+  const [open, setOpen] = useState(false);
+  const root = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!open) return;
+    const onDown = (event: MouseEvent) => {
+      if (root.current && !root.current.contains(event.target as Node)) setOpen(false);
+    };
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setOpen(false);
+    };
+    document.addEventListener("mousedown", onDown);
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("mousedown", onDown);
+      document.removeEventListener("keydown", onKey);
+    };
+  }, [open]);
+
+  const current = LANGS.find((item) => item.code === lang) ?? LANGS[0];
+
   return (
-    <label className="lang-select">
-      <span className="sr-only">{t.langLabel}</span>
-      <select value={lang} onChange={(event) => setLang(event.target.value as Lang)}>
-        <option value="id">INDONESIA</option>
-        <option value="en">ENGLISH</option>
-      </select>
-    </label>
+    <div className="lang-select" ref={root}>
+      <button
+        type="button"
+        className="lang-trigger"
+        aria-haspopup="listbox"
+        aria-expanded={open}
+        aria-label={`${t.langLabel}: ${current.name}`}
+        onClick={() => setOpen((value) => !value)}
+      >
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true">
+          <circle cx="12" cy="12" r="9" />
+          <path d="M3 12h18M12 3c2.4 2.6 3.7 5.6 3.7 9s-1.3 6.4-3.7 9c-2.4-2.6-3.7-5.6-3.7-9S9.6 5.6 12 3Z" />
+        </svg>
+        <span>{current.label}</span>
+        <svg className="lang-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+          <path d="m6 9 6 6 6-6" />
+        </svg>
+      </button>
+
+      {open ? (
+        <div className="lang-menu" role="listbox" aria-label={t.langLabel}>
+          <p className="lang-menu-title">{t.langLabel}</p>
+          {LANGS.map((item) => {
+            const active = item.code === lang;
+            return (
+              <button
+                key={item.code}
+                type="button"
+                role="option"
+                aria-selected={active}
+                className={`lang-option${active ? " is-active" : ""}`}
+                onClick={() => {
+                  setLang(item.code);
+                  setOpen(false);
+                }}
+              >
+                <span className="lang-code">{item.code.toUpperCase()}</span>
+                <span className="lang-name">{item.name}</span>
+                {active ? (
+                  <svg className="lang-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+                    <path d="M4 12.5 9 17.5 20 6.5" />
+                  </svg>
+                ) : null}
+              </button>
+            );
+          })}
+        </div>
+      ) : null}
+    </div>
   );
 }
 
