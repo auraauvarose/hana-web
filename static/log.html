@@ -5,20 +5,20 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Log &amp; aktivitas — Hana</title>
     <meta name="description" content="Keluaran layanan dan riwayat percakapan bot Hana — apa adanya." />
-    <meta name="theme-color" content="#e8e4da" />
+    <meta name="theme-color" content="#000000" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..700&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@125,600..900&family=Figtree:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <script>
       (() => {
         try {
-          if (localStorage.getItem("hana-theme") === "dark") document.documentElement.dataset.theme = "dark";
+          document.documentElement.dataset.theme = localStorage.getItem("hana-theme") === "light" ? "light" : "dark";
         } catch (_) {}
       })();
     </script>
-    <script type="module" crossorigin src="/assets/main-DKxUDTeJ.js"></script>
-    <link rel="stylesheet" crossorigin href="/assets/main-DRH0h7sR.css">
+    <script type="module" crossorigin src="/assets/main-CBmJbwfG.js"></script>
+    <link rel="stylesheet" crossorigin href="/assets/main-CcJ-XvQt.css">
   </head>
   <body>
     <div id="root" data-page="log"></div>

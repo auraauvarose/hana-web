@@ -41,7 +41,7 @@ export default function App({ page }: { page: Page }) {
 
   return (
     <LangContext.Provider value={{ lang, setLang, t }}>
-      <Layout page={page} theme={theme} onToggle={toggle} service={service}>
+      <Layout theme={theme} onToggle={toggle} service={service}>
         {page === "log" ? <Log service={service} /> : <Home service={service} />}
       </Layout>
     </LangContext.Provider>

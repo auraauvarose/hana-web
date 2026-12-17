@@ -7,7 +7,7 @@ Situs profil dan dasbor log untuk **Hana**, bot AI Discord ([hana-bot](https://g
 
 Halaman utama berisi penjelasan bot, kemampuan, daftar slash command, cara memasang, FAQ, dan statistik langsung. Halaman **admin** menampilkan keluaran `journalctl` layanan bot dan riwayat percakapan; isinya tidak bisa dibuka tanpa sandi admin.
 
-Frontend ditulis dengan **TypeScript + React + Vite**; backend tetap Python stdlib. Tampilan memakai sistem editorial: rail vertikal, grid garis, tipografi serif besar, ticker, dan animasi reveal saat scroll — bukan template landing page.
+Frontend ditulis dengan **TypeScript + React + Vite**; backend tetap Python stdlib. Tampilan memakai gaya Discord-native: tema gelap lebih dulu, aksen blurple, kartu rounded, dan mockup jendela Discord di hero — dengan tema terang, dwibahasa, dan animasi reveal saat scroll.
 
 ## Isi
 

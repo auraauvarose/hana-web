@@ -11,6 +11,7 @@ import subprocess
 import sys
 import threading
 import time
+import urllib.error
 import urllib.request
 from datetime import datetime, timedelta, timezone
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -38,6 +39,7 @@ MIME = {
     ".svg": "image/svg+xml",
     ".png": "image/png",
     ".jpg": "image/jpeg",
+    ".gif": "image/gif",
     ".ico": "image/x-icon",
     ".woff2": "font/woff2",
 }
@@ -410,6 +412,123 @@ def logs(n):
     return out
 
 
+HEX_BASE_BAWAAN = "https://gateway.hexide.fun/v1"
+NARA_BASE_BAWAAN = "https://router.bynara.id/v1"
+NARA_MODEL = ("qwen4-35b-abliterated", "muse-spark-1.3-contributor", "deepseek-v4.1-flash-eco")
+MODEL_TTL = 300
+MODEL_CACHE = {"at": 0.0, "models": [], "busy": False}
+MODEL_LOCK = threading.Lock()
+
+DEMO_MODELS = (
+    ("gpt-6.2-sol", True), ("gpt-6.2-astra", True), ("gpt-6.3-astra", False),
+    ("gemini-4-neon", True), ("claude-opus-5-5", True), ("claude-haiku-5-5", False),
+    ("deepseek-v4.1-flash-1214", True), ("gpt-image-2", True),
+    ("qwen4-35b-abliterated", True), ("muse-spark-1.3-contributor", False),
+)
+
+
+def model_provider(mid):
+    """Slug logo penyedia untuk satu id model."""
+    if mid.startswith("gpt-"): return "openai"
+    if mid.startswith("gemini-"): return "gemini"
+    if mid.startswith("claude-"): return "claude"
+    if mid.startswith("deepseek-"): return "deepseek"
+    if mid.startswith("qwen"): return "qwen"
+    if mid.startswith("muse-"): return "muse"
+    return "umum"
+
+
+def _http_json(url, key, timeout=20):
+    req = urllib.request.Request(url, headers={
+        "Authorization": f"Bearer {key}", "Accept": "application/json", "User-Agent": "HanaSite/1.0"})
+    with urllib.request.urlopen(req, timeout=timeout) as res:
+        return json.loads(res.read().decode())
+
+
+def _gateway_model_ids(base, key):
+    """Daftar id model gateway: root dulu (termasuk model terkunci), lalu /models."""
+    try:
+        ids = list((_http_json(base, key) or {}).get("models") or [])
+    except Exception:
+        ids = []
+    if not ids:
+        try:
+            data = _http_json(base + "/models", key)
+            ids = [m.get("id") for m in (data or {}).get("data") or [] if m.get("id")]
+        except Exception:
+            ids = []
+    return ids
+
+
+def _model_online(mid, base, key, timeout=45):
+    """Sama seperti bot: chat 2 token; model gambar lewat prompt kosong (400 invalid_prompt = hidup)."""
+    if "image" in mid:
+        url, body = base + "/images/generations", {"model": mid, "prompt": "", "n": 1}
+    else:
+        url, body = base + "/chat/completions", {
+            "model": mid, "messages": [{"role": "user", "content": "hi"}], "max_tokens": 2}
+    req = urllib.request.Request(
+        url, data=json.dumps(body).encode(), method="POST",
+        headers={"Content-Type": "application/json", "Authorization": f"Bearer {key}",
+                 "User-Agent": "HanaSite/1.0"})
+    for attempt in range(3):
+        try:
+            with urllib.request.urlopen(req, timeout=timeout) as res:
+                if "image" in mid:
+                    return res.status == 200
+                return bool((json.loads(res.read().decode()) or {}).get("choices"))
+        except urllib.error.HTTPError as exc:
+            if exc.code == 429 and attempt < 2:
+                time.sleep(3)
+                continue
+            if exc.code == 429:
+                return True
+            return exc.code == 400 and "image" in mid and b"invalid_prompt" in exc.read()
+        except Exception:
+            return False
+    return False
+
+
+def _refresh_models():
+    try:
+        hex_base = (config("LLM_BASE") or HEX_BASE_BAWAAN).rstrip("/")
+        hex_key = config("LLM_API_KEY")
+        nara_base = (config("NARA_BASE") or NARA_BASE_BAWAAN).rstrip("/")
+        nara_key = config("NARA_API_KEY")
+        ids = _gateway_model_ids(hex_base, hex_key)
+        if nara_key:
+            ids += [m for m in NARA_MODEL if m not in ids]
+        if ids:
+            import concurrent.futures as cfw
+
+            def cek(mid):
+                base, key = (nara_base, nara_key) if mid in NARA_MODEL else (hex_base, hex_key)
+                return {"id": mid, "provider": model_provider(mid), "online": _model_online(mid, base, key)}
+
+            with cfw.ThreadPoolExecutor(max_workers=3) as ex:
+                models = list(ex.map(cek, ids))
+            with MODEL_LOCK:
+                MODEL_CACHE.update(at=time.time(), models=models)
+    finally:
+        with MODEL_LOCK:
+            MODEL_CACHE["busy"] = False
+
+
+def models_status():
+    if DEMO:
+        return {"ok": True, "ready": True, "checked_at": int(time.time()),
+                "models": [{"id": mid, "provider": model_provider(mid), "online": ok}
+                           for mid, ok in DEMO_MODELS]}
+    now = time.time()
+    with MODEL_LOCK:
+        fresh = bool(MODEL_CACHE["models"]) and now - MODEL_CACHE["at"] < MODEL_TTL
+        if not fresh and not MODEL_CACHE["busy"]:
+            MODEL_CACHE["busy"] = True
+            threading.Thread(target=_refresh_models, daemon=True).start()
+        models, at = list(MODEL_CACHE["models"]), MODEL_CACHE["at"]
+    return {"ok": True, "ready": bool(models), "checked_at": int(at), "models": models}
+
+
 def json_bytes(payload):
     return json.dumps(payload, ensure_ascii=False).encode("utf-8")
 
@@ -492,6 +611,8 @@ class Handler(BaseHTTPRequestHandler):
                 return self.send_json({"ok": True, "service": service_status()})
             if path == "/api/overview":
                 return self.send_json({"ok": True, **overview()})
+            if path == "/api/models":
+                return self.send_json(models_status())
             if path == "/api/session":
                 return self.send_json({"ok": True, "admin": admin_from_headers(self.headers)})
             if path in ("/api/logs", "/api/chat") and not admin_from_headers(self.headers):
@@ -522,7 +643,7 @@ class Handler(BaseHTTPRequestHandler):
         if not file.is_file():
             return self.send_body(b"not found", "text/plain; charset=utf-8", 404)
         ctype = MIME.get(file.suffix.lower(), "application/octet-stream")
-        cache = "public, max-age=86400" if file.suffix in (".png", ".jpg", ".svg", ".ico", ".woff2") else "no-cache"
+        cache = "public, max-age=86400" if file.suffix in (".png", ".jpg", ".gif", ".svg", ".ico", ".woff2") else "no-cache"
         self.send_body(file.read_bytes(), ctype, cache=cache)
 
 

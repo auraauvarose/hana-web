@@ -1,6 +1,7 @@
 import type {
   ChatMessage,
   LogLine,
+  ModelsResponse,
   Overview,
   StatusResponse,
 } from "./types";
@@ -22,6 +23,7 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
 export const api = {
   status: () => request<StatusResponse>("/api/status"),
   overview: () => request<Overview & { ok: boolean }>("/api/overview"),
+  models: () => request<ModelsResponse>("/api/models"),
   session: () => request<{ ok: boolean; admin: boolean }>("/api/session"),
   login: (password: string) =>
     request<{ ok: boolean }>("/api/login", {
@@ -54,10 +56,10 @@ const WIB = "Asia/Jakarta";
 
 export const fmt = {
   number: (value: number | null | undefined, lang: Lang = "id") =>
-    typeof value === "number" && Number.isFinite(value) ? new Intl.NumberFormat(localeOf(lang)).format(value) : "—",
+    typeof value === "number" && Number.isFinite(value) ? new Intl.NumberFormat(localeOf(lang)).format(value) : "…",
 
   uptime: (sec: number | null | undefined, lang: Lang = "id") => {
-    if (!sec || sec < 0) return "—";
+    if (!sec || sec < 0) return "…";
     const d = Math.floor(sec / 86400);
     const h = Math.floor((sec % 86400) / 3600);
     const m = Math.floor((sec % 3600) / 60);
@@ -93,7 +95,7 @@ export const fmt = {
   },
 
   isoTime: (iso: string, lang: Lang = "id") => {
-    if (!iso) return "—";
+    if (!iso) return "…";
     const date = new Date(iso);
     if (Number.isNaN(date.getTime())) return iso;
     return new Intl.DateTimeFormat(localeOf(lang), {

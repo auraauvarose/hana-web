@@ -54,6 +54,19 @@ export interface LogLine {
   m: string;
 }
 
+export interface ModelStatus {
+  id: string;
+  provider: string;
+  online: boolean;
+}
+
+export interface ModelsResponse {
+  ok: boolean;
+  ready: boolean;
+  checked_at: number;
+  models: ModelStatus[];
+}
+
 export interface StatusResponse {
   ok: boolean;
   service: ServiceStatus;

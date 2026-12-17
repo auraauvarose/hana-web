@@ -4,8 +4,8 @@ export type Lang = "id" | "en";
 
 const id = {
   meta: {
-    homeTitle: "Hana — bot AI Discord",
-    logTitle: "Log & aktivitas — Hana",
+    homeTitle: "Hana, bot AI Discord",
+    logTitle: "Log & aktivitas Hana",
     description:
       "Hana, bot AI Discord untuk servermu: ngobrol, membaca gambar dan dokumen, menggambar, mencari info, dan membalas dengan suara.",
   },
@@ -23,6 +23,7 @@ const id = {
       { href: "/#tentang", label: "Tentang" },
       { href: "/#kemampuan", label: "Kemampuan" },
       { href: "/#perintah", label: "Perintah" },
+      { href: "/#model", label: "Model" },
       { href: "/#pasang", label: "Pasang" },
       { href: "/#faq", label: "FAQ" },
     ],
@@ -48,7 +49,7 @@ const id = {
     kickerNote: "EDISI 2026",
     titleLines: ["Hana, yang", "menemani", "percakapan", "di servermu."],
     heroDeck:
-      "Bot buatan sendiri untuk ngobrol, membaca gambar dan dokumen, menggambar, membalas dengan catatan suara, dan memutar musik di voice channel — dengan tiga kepribadian yang bisa dipilih per server. Siap dipasang di server siapa pun.",
+      "Bot buatan sendiri untuk ngobrol, membaca gambar dan dokumen, menggambar, membalas dengan catatan suara, dan memutar musik di voice channel, dengan tiga kepribadian yang bisa dipilih per server. Siap dipasang di server siapa pun.",
     inviteCta: "Tambahkan ke Discord",
     installLink: "Cara memasang",
     portraitTag: "BOT",
@@ -64,11 +65,11 @@ const id = {
       label: "KENALAN",
       title: "Hana itu apa, dan buat siapa",
       deck: "Hana bot AI yang tinggal di dalam Discord. Bukan aplikasi terpisah, bukan situs lain: mention namanya di channel, dan percakapan berjalan seperti biasa.",
-      lead: "Dibuat untuk server kecil yang ramai — tempat orang sudah saling kenal dan ingin teman ngobrol yang konsisten, bukan asisten robotik.",
+      lead: "Dibuat untuk server kecil yang ramai, tempat orang sudah saling kenal dan ingin teman ngobrol yang konsisten, bukan asisten robotik.",
       body: [
         "Hana menjawab dalam bahasa Indonesia, mengikuti konteks percakapan di channel, dan membaca lampiran yang dikirim: gambar, PDF, sampai dokumen Word. Saat butuh informasi terbaru, Hana bisa mencari di web dulu sebelum menjawab.",
         "Kalau perlu gambar, minta lewat {/gambar}. Kalau malas membaca, balasan bisa diubah menjadi catatan suara mp3. Di voice channel, Hana bisa masuk dan memutar lagu lewat {/play}; sumbernya YouTube, SoundCloud, Spotify, atau tautan radio.",
-        "Semua pengaturan — kepribadian, model, suara — ada di dalam Discord lewat slash command, dan disimpan per server.",
+        "Semua pengaturan (kepribadian, model, suara) ada di dalam Discord lewat slash command, dan disimpan per server.",
       ],
       whoLabel: "PALING PAS UNTUK",
       who: [
@@ -82,7 +83,7 @@ const id = {
       no: "03",
       label: "KEMAMPUAN",
       title: "Yang bisa Hana lakukan",
-      deck: "Bukan cuma menjawab teks. Hana membaca lampiran, membuat gambar, bersuara, dan memutar musik — semuanya dari dalam Discord.",
+      deck: "Bukan cuma menjawab teks. Hana membaca lampiran, membuat gambar, bersuara, dan memutar musik, semuanya dari dalam Discord.",
       items: [
         {
           title: "Ngobrol bebas",
@@ -98,7 +99,7 @@ const id = {
         },
         {
           title: "Musik di voice channel",
-          desc: "Hana masuk ke voice dan memutar lagu dari judul atau tautan YouTube, SoundCloud, Spotify, dan radio — lengkap dengan antrean, /skip, dan /stop.",
+          desc: "Hana masuk ke voice dan memutar lagu dari judul atau tautan YouTube, SoundCloud, Spotify, dan radio, lengkap dengan antrean, /skip, dan /stop.",
         },
         {
           title: "Catatan suara",
@@ -114,14 +115,14 @@ const id = {
         },
         {
           title: "Pengaturan terpusat",
-          desc: "/setup membuka satu panel: kanal dan jam sapaan pagi & malam, model, kepribadian, dan mesin suara — hanya untuk pengelola server.",
+          desc: "/setup membuka satu panel: kanal dan jam sapaan pagi & malam, model, kepribadian, dan mesin suara, hanya untuk pengelola server.",
         },
       ],
     },
     commands: {
       no: "04",
       label: "PERINTAH",
-      title: "Tiga belas perintah. Sisanya cukup mention.",
+      title: "Empat belas perintah. Sisanya cukup mention.",
       deck: "Tidak perlu menghafal menu. Perintah yang tersedia sesingkat percakapan di channel.",
       colCommand: "Perintah",
       colUse: "Kegunaan",
@@ -131,6 +132,7 @@ const id = {
         ["/gambar", "Meminta ilustrasi dari deskripsi teks."],
         ["/kepribadian", "Memilih gaya bicara Hana untuk seluruh server."],
         ["/model", "Memilih model bahasa yang dipakai server ini."],
+        ["/list-model", "Semua model AI Hana dengan status online/offline; ada tombol Refresh."],
         ["/type-voice", "Memilih mesin suara: Google Free, Google Pro, atau ElevenLabs."],
         ["/stop-voice", "Mematikan balasan suara untuk diri sendiri."],
         ["/join", "Memasukkan Hana ke voice channel tempat kamu berada."],
@@ -141,8 +143,20 @@ const id = {
         ["/help", "Melihat daftar perintah dari dalam Discord."],
       ],
     },
-    install: {
+    models: {
       no: "05",
+      label: "MODEL",
+      title: "Model AI yang bisa dipilih",
+      deck: "Daftar yang sama dengan /list-model di Discord, lengkap dengan logo penyedianya. Status online atau offline dicek langsung saat halaman dibuka.",
+      aria: "Daftar model AI Hana",
+      online: "online",
+      offline: "offline",
+      checking: "Memeriksa status model…",
+      empty: "Status model belum bisa diambil. Muat ulang halaman untuk mencoba lagi.",
+      checked: "Dicek",
+    },
+    install: {
+      no: "06",
       label: "PASANG",
       title: "Memasang di servermu",
       deck: "Tiga langkah, tanpa daftar akun baru. Kamu perlu izin Kelola Server di server tujuan untuk menambahkan bot.",
@@ -164,7 +178,7 @@ const id = {
         "Slash command didaftarkan global oleh bot. Kalau belum muncul, tunggu beberapa detik lalu muat ulang Discord.",
     },
     faq: {
-      no: "06",
+      no: "07",
       label: "FAQ",
       title: "Pertanyaan yang sering muncul",
       deck: "Hal-hal yang biasanya ditanyakan sebelum memasang bot di server baru.",
@@ -199,9 +213,30 @@ const id = {
       kicker: "BOT SIAP DIPAKAI",
       titleA: "Siap ikut",
       titleEm: "ngobrol?",
-      copy: "Bawa Hana ke servermu. Tidak perlu daftar, tidak perlu konfigurasi rumit — hanya izin Kelola Server untuk memasang, lalu sapa di channel.",
+      copy: "Bawa Hana ke servermu. Tidak perlu daftar, tidak perlu konfigurasi rumit: hanya izin Kelola Server untuk memasang, lalu sapa di channel.",
       cta: "Tambahkan ke Discord",
     },
+  },
+  demo: {
+    serverName: "Hana HQ",
+    channelsLabel: "Teks",
+    voiceLabel: "Suara",
+    voiceTrack: "Lofi beats · 24/7",
+    topic: "Topik: ngobrol santai",
+    online: "4 anggota online",
+    msg1: "Hana, rangkum PDF ini dong",
+    msg2: "Sekalian bikin gambar kucing pakai topi?",
+    reply1: "Sudah kubaca, 12 halaman. Intinya tiga poin. Mau kuringkas sekarang?",
+    reply2: "Ini gambarnya, 1024×1024. Masih mau yang lain?",
+    voiceNote: "Catatan suara · 0:14",
+    typing: "Hana sedang mengetik…",
+    placeholder: "Kirim pesan ke #ngobrol-ai",
+    slashTitle: "Perintah",
+    slashHint: "Ketik / untuk melihat perintah",
+    slashPlay: "Putar lagu dari judul atau tautan",
+    slashGambar: "Buat ilustrasi dari deskripsi",
+    slashTanya: "Tanya apa saja ke Hana",
+    previewAria: "Pratinjau percakapan Discord dengan Hana",
   },
   log: {
     levelAll: "Semua tingkat",
@@ -212,7 +247,7 @@ const id = {
     headKicker: "ADMIN / JENDELA BELAKANG LAYAR",
     titleA: "Log &",
     titleEm: "percakapan.",
-    headDeck: "Konsol layanan dan isi percakapan yang tersimpan — hanya untuk admin Hana.",
+    headDeck: "Konsol layanan dan isi percakapan yang tersimpan, hanya untuk admin Hana.",
     source: "SUMBER",
     liveAuto: "MEMANTAU TIAP 5 DETIK",
     liveOff: "AUTO MATI",
@@ -259,8 +294,8 @@ export type Content = typeof id;
 
 const en: Content = {
   meta: {
-    homeTitle: "Hana — Discord AI bot",
-    logTitle: "Logs & activity — Hana",
+    homeTitle: "Hana, Discord AI bot",
+    logTitle: "Logs & activity, Hana",
     description:
       "Hana, the Discord AI bot for your server: chat, read images and documents, draw, search the web, and reply with voice.",
   },
@@ -278,6 +313,7 @@ const en: Content = {
       { href: "/#tentang", label: "About" },
       { href: "/#kemampuan", label: "Features" },
       { href: "/#perintah", label: "Commands" },
+      { href: "/#model", label: "Models" },
       { href: "/#pasang", label: "Install" },
       { href: "/#faq", label: "FAQ" },
     ],
@@ -303,7 +339,7 @@ const en: Content = {
     kickerNote: "2026 EDITION",
     titleLines: ["Hana, here", "for every", "conversation", "on your server."],
     heroDeck:
-      "A self-made bot for chatting, reading images and documents, drawing, replying with voice notes, and playing music in voice channels — with three personalities you can pick per server. Ready to install on any server.",
+      "A self-made bot for chatting, reading images and documents, drawing, replying with voice notes, and playing music in voice channels, with three personalities you can pick per server. Ready to install on any server.",
     inviteCta: "Add to Discord",
     installLink: "How to install",
     portraitTag: "BOT",
@@ -319,11 +355,11 @@ const en: Content = {
       label: "ABOUT",
       title: "What Hana is, and who she's for",
       deck: "Hana is an AI bot that lives inside Discord. Not a separate app, not another site: mention her name in the channel, and the conversation just flows.",
-      lead: "Made for small, lively servers — places where people already know each other and want a consistent chatting companion, not a robotic assistant.",
+      lead: "Made for small, lively servers, places where people already know each other and want a consistent chatting companion, not a robotic assistant.",
       body: [
         "Hana replies in Indonesian, follows the channel's conversation context, and reads whatever attachments you send: images, PDFs, even Word documents. When she needs fresh information, she can search the web before answering.",
         "Need a picture? Ask with {/gambar}. Too lazy to read? Replies can become mp3 voice notes. In a voice channel, Hana can join and play music with {/play}, sourced from YouTube, SoundCloud, Spotify, or radio links.",
-        "Every setting — personality, model, voice — lives inside Discord as slash commands and is saved per server.",
+        "Every setting (personality, model, voice) lives inside Discord as slash commands and is saved per server.",
       ],
       whoLabel: "A GREAT FIT FOR",
       who: [
@@ -337,7 +373,7 @@ const en: Content = {
       no: "03",
       label: "FEATURES",
       title: "What Hana can do",
-      deck: "Not just text replies. Hana reads attachments, makes images, speaks out loud, and plays music — all from inside Discord.",
+      deck: "Not just text replies. Hana reads attachments, makes images, speaks out loud, and plays music, all from inside Discord.",
       items: [
         {
           title: "Free-form chat",
@@ -353,7 +389,7 @@ const en: Content = {
         },
         {
           title: "Music in voice channels",
-          desc: "Hana joins voice and plays songs from titles or YouTube, SoundCloud, Spotify, and radio links — complete with a queue, /skip, and /stop.",
+          desc: "Hana joins voice and plays songs from titles or YouTube, SoundCloud, Spotify, and radio links, complete with a queue, /skip, and /stop.",
         },
         {
           title: "Voice notes",
@@ -369,14 +405,14 @@ const en: Content = {
         },
         {
           title: "Centralized settings",
-          desc: "/setup opens one panel: morning & night greeting channels and times, model, personality, and voice engine — for server managers only.",
+          desc: "/setup opens one panel: morning & night greeting channels and times, model, personality, and voice engine, for server managers only.",
         },
       ],
     },
     commands: {
       no: "04",
       label: "COMMANDS",
-      title: "Thirteen commands. The rest takes a mention.",
+      title: "Fourteen commands. The rest takes a mention.",
       deck: "No menus to memorize. The available commands are as short as a chat message.",
       colCommand: "Command",
       colUse: "What it does",
@@ -386,6 +422,7 @@ const en: Content = {
         ["/gambar", "Ask for an illustration from a text description."],
         ["/kepribadian", "Pick Hana's speaking style for the whole server."],
         ["/model", "Pick the language model this server uses."],
+        ["/list-model", "Every Hana model with online/offline status; includes a Refresh button."],
         ["/type-voice", "Choose the voice engine: Google Free, Google Pro, or ElevenLabs."],
         ["/stop-voice", "Turn voice replies off for yourself."],
         ["/join", "Bring Hana into your current voice channel."],
@@ -396,8 +433,20 @@ const en: Content = {
         ["/help", "See the command list from inside Discord."],
       ],
     },
-    install: {
+    models: {
       no: "05",
+      label: "MODELS",
+      title: "Models Hana can use",
+      deck: "The same list as /list-model in Discord, provider logos included. Online or offline status is checked live when the page loads.",
+      aria: "Hana's AI models",
+      online: "online",
+      offline: "offline",
+      checking: "Checking model status…",
+      empty: "Model status could not be loaded. Reload the page to try again.",
+      checked: "Checked",
+    },
+    install: {
+      no: "06",
       label: "INSTALL",
       title: "Install on your server",
       deck: "Three steps, no new account. You need the Manage Server permission on the target server to add the bot.",
@@ -419,7 +468,7 @@ const en: Content = {
         "Slash commands are registered globally by the bot. If they don't show up yet, wait a few seconds and reload Discord.",
     },
     faq: {
-      no: "06",
+      no: "07",
       label: "FAQ",
       title: "Frequently asked questions",
       deck: "Things people usually ask before adding the bot to a new server.",
@@ -454,9 +503,30 @@ const en: Content = {
       kicker: "BOT READY TO USE",
       titleA: "Ready to",
       titleEm: "chat?",
-      copy: "Bring Hana to your server. No sign-up, no complicated setup — just Manage Server permission to install, then say hi in the channel.",
+      copy: "Bring Hana to your server. No sign-up, no complicated setup: just Manage Server permission to install, then say hi in the channel.",
       cta: "Add to Discord",
     },
+  },
+  demo: {
+    serverName: "Hana HQ",
+    channelsLabel: "Text",
+    voiceLabel: "Voice",
+    voiceTrack: "Lofi beats · 24/7",
+    topic: "Topic: casual chat",
+    online: "4 members online",
+    msg1: "Hana, summarize this PDF for me",
+    msg2: "And draw a cat wearing a hat?",
+    reply1: "Read all 12 pages. Three key points. Want the short version now?",
+    reply2: "Here it is, 1024×1024. Want another one?",
+    voiceNote: "Voice note · 0:14",
+    typing: "Hana is typing…",
+    placeholder: "Message #ngobrol-ai",
+    slashTitle: "Commands",
+    slashHint: "Type / to see commands",
+    slashPlay: "Play a song from a title or link",
+    slashGambar: "Create an illustration from a description",
+    slashTanya: "Ask Hana anything",
+    previewAria: "Preview of a Discord conversation with Hana",
   },
   log: {
     levelAll: "All levels",
@@ -467,7 +537,7 @@ const en: Content = {
     headKicker: "ADMIN / BACKSTAGE WINDOW",
     titleA: "Logs &",
     titleEm: "conversations.",
-    headDeck: "The service console and stored conversations — for Hana's admin only.",
+    headDeck: "The service console and stored conversations, for Hana's admin only.",
     source: "SOURCE",
     liveAuto: "WATCHING EVERY 5 SECONDS",
     liveOff: "AUTO OFF",

@@ -4,16 +4,15 @@ import type { ServiceStatus, Theme } from "./types";
 
 export function useTheme() {
   const [theme, setTheme] = useState<Theme>(() =>
-    document.documentElement.dataset.theme === "dark" ? "dark" : "light",
+    document.documentElement.dataset.theme === "light" ? "light" : "dark",
   );
 
   useEffect(() => {
     const root = document.documentElement;
-    if (theme === "dark") root.dataset.theme = "dark";
-    else delete root.dataset.theme;
+    root.dataset.theme = theme;
 
     const meta = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
-    if (meta) meta.content = theme === "dark" ? "#101010" : "#e8e4da";
+    if (meta) meta.content = theme === "dark" ? "#000000" : "#ffffff";
     try {
       localStorage.setItem("hana-theme", theme);
     } catch {
