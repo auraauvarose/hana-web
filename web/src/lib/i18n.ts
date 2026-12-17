@@ -122,7 +122,7 @@ const id = {
     commands: {
       no: "04",
       label: "PERINTAH",
-      title: "Empat belas perintah. Sisanya cukup mention.",
+      title: "Lima belas perintah. Sisanya cukup mention.",
       deck: "Tidak perlu menghafal menu. Perintah yang tersedia sesingkat percakapan di channel.",
       colCommand: "Perintah",
       colUse: "Kegunaan",
@@ -132,6 +132,7 @@ const id = {
         ["/gambar", "Meminta ilustrasi dari deskripsi teks."],
         ["/kepribadian", "Memilih gaya bicara Hana untuk seluruh server."],
         ["/model", "Memilih model bahasa yang dipakai server ini."],
+        ["/model-image", "Memilih model gambar untuk server ini: model sekarang, gpt-image-2.6-flare, atau gpt-image-2.6-sunburst."],
         ["/list-model", "Semua model AI Hana dengan status online/offline; ada tombol Refresh."],
         ["/type-voice", "Memilih mesin suara: Google Free, Google Pro, atau ElevenLabs."],
         ["/stop-voice", "Mematikan balasan suara untuk diri sendiri."],
@@ -412,7 +413,7 @@ const en: Content = {
     commands: {
       no: "04",
       label: "COMMANDS",
-      title: "Fourteen commands. The rest takes a mention.",
+      title: "Fifteen commands. The rest takes a mention.",
       deck: "No menus to memorize. The available commands are as short as a chat message.",
       colCommand: "Command",
       colUse: "What it does",
@@ -422,6 +423,7 @@ const en: Content = {
         ["/gambar", "Ask for an illustration from a text description."],
         ["/kepribadian", "Pick Hana's speaking style for the whole server."],
         ["/model", "Pick the language model this server uses."],
+        ["/model-image", "Pick the image model for this server: current model, gpt-image-2.6-flare, or gpt-image-2.6-sunburst."],
         ["/list-model", "Every Hana model with online/offline status; includes a Refresh button."],
         ["/type-voice", "Choose the voice engine: Google Free, Google Pro, or ElevenLabs."],
         ["/stop-voice", "Turn voice replies off for yourself."],
