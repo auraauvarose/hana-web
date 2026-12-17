@@ -961,6 +961,10 @@ html[data-theme="light"] .band-light { background: #f2f3f5; }
 html[data-theme="light"] .model-card:hover,
 html[data-theme="light"] .model-card:focus-within { background: #ffffff; }
 
+html[data-theme="light"] .model-logo[data-provider="openai"],
+html[data-theme="light"] .model-card:hover .model-logo[data-provider="openai"],
+html[data-theme="light"] .model-card:focus-within .model-logo[data-provider="openai"] { color: #1e1f22; }
+
 .model-body { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
 
 .model-id {
