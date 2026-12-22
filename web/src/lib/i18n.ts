@@ -122,7 +122,7 @@ const id = {
     commands: {
       no: "04",
       label: "PERINTAH",
-      title: "Lima belas perintah. Sisanya cukup mention.",
+      title: "Enam belas perintah. Sisanya cukup mention.",
       deck: "Tidak perlu menghafal menu. Perintah yang tersedia sesingkat percakapan di channel.",
       colCommand: "Perintah",
       colUse: "Kegunaan",
@@ -138,6 +138,7 @@ const id = {
         ["/stop-voice", "Mematikan balasan suara untuk diri sendiri."],
         ["/join", "Memasukkan Hana ke voice channel tempat kamu berada."],
         ["/play", "Memutar lagu dari judul atau tautan; bisa menambah ke antrean."],
+        ["/sumber-music", "Memilih sumber musik untuk /play: otomatis, YouTube (yt-dlp/ytsp/cosmicx), SoundCloud, atau Spotify preview."],
         ["/skip", "Melewati lagu yang sedang diputar."],
         ["/stop", "Menghentikan lagu dan membersihkan antrean."],
         ["/leave", "Mengeluarkan Hana dari voice channel."],
@@ -413,7 +414,7 @@ const en: Content = {
     commands: {
       no: "04",
       label: "COMMANDS",
-      title: "Fifteen commands. The rest takes a mention.",
+      title: "Sixteen commands. The rest takes a mention.",
       deck: "No menus to memorize. The available commands are as short as a chat message.",
       colCommand: "Command",
       colUse: "What it does",
@@ -429,6 +430,7 @@ const en: Content = {
         ["/stop-voice", "Turn voice replies off for yourself."],
         ["/join", "Bring Hana into your current voice channel."],
         ["/play", "Play a song from a title or link; adds to the queue."],
+        ["/sumber-music", "Pick the music source for /play: automatic, YouTube (yt-dlp/ytsp/cosmicx), SoundCloud, or Spotify preview."],
         ["/skip", "Skip the current song."],
         ["/stop", "Stop the music and clear the queue."],
         ["/leave", "Remove Hana from the voice channel."],
