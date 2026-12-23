@@ -2,7 +2,7 @@
 
 World: **Riso-print zine**. Hana's site is a self-published fan zine printed on a borrowed risograph.
 
-Dial: ENERGY 3 / RHYTHM 3 / MOTION 1.
+Dial: ENERGY 3 / RHYTHM 3 / MOTION 2.
 
 ## Palette (light default)
 

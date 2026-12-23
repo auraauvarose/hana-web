@@ -44,6 +44,7 @@ export function Home({ service }: { service: ServiceStatus | null }) {
   return (
     <main id="main" className="home">
       <section className="cover" aria-labelledby="cover-title">
+        <span className="cover-dots" aria-hidden="true" data-parallax="0.22" />
         <div className="wrap cover-grid">
           <div className="cover-copy">
             <div className="masthead">
@@ -90,7 +91,7 @@ export function Home({ service }: { service: ServiceStatus | null }) {
             </div>
           </div>
 
-          <aside className="bubble-board" aria-label={t.demo.previewAria}>
+          <aside className="bubble-board" aria-label={t.demo.previewAria} data-parallax="0.06">
             <span className="sticker-tag" aria-hidden="true">
               {h.cover.stickerTag}
             </span>
@@ -140,7 +141,7 @@ export function Home({ service }: { service: ServiceStatus | null }) {
         </div>
       </section>
 
-      <section className="stats" aria-label={h.stats.aria}>
+      <section className="stats" aria-label={h.stats.aria} data-reveal>
         <div className="wrap">
           <dl className="stats-row">
             <div className="stat-cell">
@@ -251,7 +252,7 @@ export function Home({ service }: { service: ServiceStatus | null }) {
         </div>
       </section>
 
-      <section id="models" className="band band-tint" aria-label={h.models.aria}>
+      <section id="models" className="band band-tint" aria-label={h.models.aria} data-reveal>
         <ModelList />
       </section>
 
@@ -299,6 +300,7 @@ export function Home({ service }: { service: ServiceStatus | null }) {
       </section>
 
       <section className="closing" aria-labelledby="closing-title">
+        <span className="closing-dots" aria-hidden="true" data-parallax="0.2" />
         <div className="wrap closing-inner" data-reveal>
           <h2 id="closing-title">{h.closing.title}</h2>
           <p>{h.closing.copy}</p>

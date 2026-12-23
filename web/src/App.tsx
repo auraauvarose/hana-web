@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import type { Page } from "./lib/types";
-import { useReveal, useScrollProgress, useService, useTheme, useVisit } from "./lib/hooks";
+import { useParallax, useReveal, useScrollProgress, useService, useTheme, useVisit } from "./lib/hooks";
 import { CONTENT, LangContext, type Lang } from "./lib/i18n";
 import { Layout } from "./components/Layout";
 import { Home } from "./components/Home";
@@ -20,6 +20,7 @@ export default function App({ page }: { page: Page }) {
   const [lang, setLang] = useState<Lang>(initialLang);
   const t = CONTENT[lang];
   useReveal();
+  useParallax();
   useScrollProgress();
   useVisit();
 

@@ -56,6 +56,15 @@ export function useReveal() {
     const nodes = [...document.querySelectorAll<HTMLElement>("[data-reveal]")];
     if (!nodes.length) return;
 
+    // Stagger sibling reveals so a list fades in as a wave, not all at once.
+    for (const node of nodes) {
+      const siblings = node.parentElement
+        ? [...node.parentElement.children].filter((el) => el.hasAttribute("data-reveal"))
+        : [];
+      const index = siblings.indexOf(node);
+      if (index > 0) node.style.transitionDelay = `${Math.min(index, 5) * 70}ms`;
+    }
+
     const markVisible = () => {
       const limit = window.innerHeight * 0.94;
       for (const node of nodes) {
@@ -118,6 +127,35 @@ export function useScrollProgress() {
       window.removeEventListener("scroll", onScroll);
       window.removeEventListener("resize", onScroll);
       if (raf) cancelAnimationFrame(raf);
+    };
+  }, []);
+}
+
+export function useParallax() {
+  useEffect(() => {
+    const nodes = [...document.querySelectorAll<HTMLElement>("[data-parallax]")];
+    if (!nodes.length) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+    const paint = () => {
+      const mid = window.innerHeight / 2;
+      for (const node of nodes) {
+        const host = node.parentElement;
+        if (!host) continue;
+        const rect = host.getBoundingClientRect();
+        const drift = ((rect.top + rect.height / 2 - mid) / mid) * 36;
+        const speed = Number(node.dataset.parallax || "0.08") || 0.08;
+        const offset = Math.max(-90, Math.min(90, drift * speed * 6));
+        node.style.setProperty("--py", `${offset.toFixed(1)}px`);
+      }
+    };
+    const onScroll = () => paint();
+    paint();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll);
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
     };
   }, []);
 }
