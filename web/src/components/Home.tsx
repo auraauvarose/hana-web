@@ -1,103 +1,15 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { api, fmt, INVITE_URL } from "../lib/api";
-import { useI18n, type Content } from "../lib/i18n";
+import { useI18n } from "../lib/i18n";
 import type { Overview, ServiceStatus } from "../lib/types";
-import { Icon, Rich, SectionHead, TickerNumber } from "./ui";
+import { Rich, TickerNumber } from "./ui";
 import { ModelList } from "./ModelList";
-
-function ChatMockup({
-  avatar,
-  name,
-  d,
-}: {
-  avatar?: string;
-  name: string;
-  d: Content["demo"];
-}) {
-  return (
-    <figure className="dc-window" aria-label={d.previewAria}>
-      <div className="dc-rail" aria-hidden="true">
-        <span className="dc-server is-active">H</span>
-        <span className="dc-server">A</span>
-        <span className="dc-server">M</span>
-        <span className="dc-server dc-server-add">+</span>
-      </div>
-
-      <div className="dc-side" aria-hidden="true">
-        <p className="dc-side-head">{d.serverName}<Icon name="chevron" /></p>
-        <p className="dc-side-label">{d.channelsLabel}</p>
-        <ul className="dc-channels">
-          <li><Icon name="hash" />umum</li>
-          <li className="is-active"><Icon name="hash" />ngobrol-ai</li>
-          <li><Icon name="hash" />musik</li>
-          <li><Icon name="hash" />gambar</li>
-        </ul>
-        <p className="dc-side-label">{d.voiceLabel}</p>
-        <div className="dc-voice">
-          <Icon name="volume" />
-          <span>
-            <strong>Lofi beats</strong>
-            <em>{d.voiceTrack}</em>
-          </span>
-        </div>
-        <p className="dc-side-online"><i />{d.online}</p>
-      </div>
-
-      <div className="dc-chat">
-        <header className="dc-chat-head" aria-hidden="true">
-          <span className="dc-chat-channel"><Icon name="hash" />ngobrol-ai</span>
-          <span className="dc-chat-topic">{d.topic}</span>
-        </header>
-
-        <div className="dc-messages">
-          <div className="dc-msg">
-            <span className="dc-avatar dc-avatar-user" aria-hidden="true">R</span>
-            <div className="dc-msg-body">
-              <p className="dc-msg-head"><strong>Raka</strong><time>20:14</time></p>
-              <p>{d.msg1}</p>
-              <p>{d.msg2}</p>
-            </div>
-          </div>
-
-          <div className="dc-msg">
-            <span className="dc-avatar dc-avatar-bot" aria-hidden="true">
-              {avatar ? <img src={avatar} alt="" /> : "H"}
-            </span>
-            <div className="dc-msg-body">
-              <p className="dc-msg-head">
-                <strong>{name}</strong>
-                <span className="dc-bot-tag">BOT</span>
-                <time>20:14</time>
-              </p>
-              <p>{d.reply1}</p>
-              <p>{d.reply2}</p>
-              <span className="dc-voice-note"><Icon name="mic" />{d.voiceNote}</span>
-            </div>
-          </div>
-
-          <p className="dc-typing"><span className="dc-typing-dots" aria-hidden="true"><i /><i /><i /></span>{d.typing}</p>
-        </div>
-
-        <div className="dc-slash" aria-hidden="true">
-          <p className="dc-slash-title">{d.slashTitle}<span>{d.slashHint}</span></p>
-          <div className="dc-slash-row"><code>/play</code><span>{d.slashPlay}</span></div>
-          <div className="dc-slash-row"><code>/gambar</code><span>{d.slashGambar}</span></div>
-          <div className="dc-slash-row"><code>/tanya</code><span>{d.slashTanya}</span></div>
-        </div>
-
-        <div className="dc-input" aria-hidden="true">
-          <span className="dc-input-plus">+</span>
-          <span>{d.placeholder}</span>
-        </div>
-      </div>
-    </figure>
-  );
-}
 
 export function Home({ service }: { service: ServiceStatus | null }) {
   const { lang, t } = useI18n();
   const [overview, setOverview] = useState<Overview | null>(null);
   const [avatarFailed, setAvatarFailed] = useState(false);
+  const [query, setQuery] = useState("");
 
   useEffect(() => {
     let alive = true;
@@ -114,162 +26,270 @@ export function Home({ service }: { service: ServiceStatus | null }) {
 
   const avatar = overview?.discord?.avatar;
   const botName = overview?.discord?.name || "Hana";
-  const botId = overview?.discord?.id || "1573994306413404190";
   const h = t.home;
   const online = Boolean(service?.online);
+  const statusText = !service
+    ? t.layout.status.checking
+    : online
+      ? t.layout.status.online
+      : t.layout.status.offline;
+
+  const rows = h.commands.rows;
+  const filtered = useMemo(() => {
+    const needle = query.trim().toLowerCase();
+    if (!needle) return rows;
+    return rows.filter(([command, desc]) => `${command} ${desc}`.toLowerCase().includes(needle));
+  }, [query, rows]);
 
   return (
-    <main className="home">
-      <section className="hero-band" aria-labelledby="hero-title">
-        <div className="wrap hero-inner">
-          <div className="hero-copy">
-            <p className="hero-kicker">{h.kicker} · {h.kickerNote}</p>
-            <h1 className="hero-title" id="hero-title">{h.titleLines.join(" ")}</h1>
-            <p className="hero-deck">{h.heroDeck}</p>
-            <div className="hero-actions">
-              <a className="btn btn-blurple" href={INVITE_URL} rel="noopener noreferrer">{h.inviteCta}</a>
-              <a className="btn btn-outline" href="#pasang">{h.installLink}</a>
+    <main id="main" className="home">
+      <section className="cover" aria-labelledby="cover-title">
+        <div className="wrap cover-grid">
+          <div className="cover-copy">
+            <div className="masthead">
+              <span className="masthead-name">{h.cover.masthead}</span>
+              <span className="masthead-sub">{h.cover.mastheadSub}</span>
+              <span className="masthead-issue">{h.cover.issue}</span>
             </div>
-            <div className="hero-meta">
-              <span className="hero-avatar" aria-hidden="true">
+            <h1 id="cover-title" className="cover-title">
+              <span>{h.cover.titleA}</span>{" "}
+              <span className="cover-title-ink">{h.cover.titleB}</span>{" "}
+              <span>{h.cover.titleC}</span>
+            </h1>
+            <p className="cover-deck">{h.cover.deck}</p>
+            <div className="cover-actions">
+              <a className="btn btn-pink" href={INVITE_URL} rel="noopener noreferrer">
+                {h.cover.inviteCta}
+              </a>
+              <a className="btn btn-line" href="#install">
+                {h.cover.installLink}
+              </a>
+            </div>
+            <div className="cover-id">
+              <span className="avatar-sticker" aria-hidden="true">
                 {avatar && !avatarFailed ? (
-                  <img src={avatar} alt="" onError={() => setAvatarFailed(true)} />
+                  <img
+                    src={avatar}
+                    alt=""
+                    width={64}
+                    height={64}
+                    fetchPriority="high"
+                    onError={() => setAvatarFailed(true)}
+                  />
                 ) : (
                   "H"
                 )}
               </span>
-              <span className="hero-meta-name">{botName}</span>
-              <span className={`status status-${service ? (online ? "online" : "offline") : "checking"}`}>
-                <span className="status-dot" />
-                <span>{service ? (online ? t.layout.status.online : t.layout.status.offline) : t.layout.status.checking}</span>
+              <span className="cover-id-text">
+                <strong>{botName}</strong>
+                <span className={`status status-${service ? (online ? "online" : "offline") : "checking"}`}>
+                  <span className="status-dot" aria-hidden="true" />
+                  {statusText}
+                </span>
               </span>
-              <span className="hero-meta-id">#{botId.slice(-4)}</span>
             </div>
           </div>
 
-          <div className="hero-visual">
-            <ChatMockup avatar={avatar && !avatarFailed ? avatar : undefined} name={botName} d={t.demo} />
-          </div>
+          <aside className="bubble-board" aria-label={t.demo.previewAria}>
+            <span className="sticker-tag" aria-hidden="true">
+              {h.cover.stickerTag}
+            </span>
+
+            <div className="bubble bubble-user">
+              <span className="bubble-name">{t.demo.user}</span>
+              <p>{t.demo.msg1}</p>
+            </div>
+
+            <div className="bubble bubble-bot">
+              <span className="bubble-name">{botName}</span>
+              <p>{t.demo.bot1}</p>
+              <span className="voice-chip">
+                <span className="voice-bars" aria-hidden="true">
+                  <i />
+                  <i />
+                  <i />
+                  <i />
+                </span>
+                {t.demo.voiceNote}
+              </span>
+            </div>
+
+            <div className="bubble bubble-user bubble-user-2">
+              <span className="bubble-name">{t.demo.user}</span>
+              <p>{t.demo.msg2}</p>
+            </div>
+
+            <div className="bubble bubble-bot bubble-bot-2">
+              <span className="bubble-name">{botName}</span>
+              <p>{t.demo.bot2}</p>
+            </div>
+
+            <div className="slash-slip" aria-hidden="true">
+              <p className="slash-slip-head">
+                <span>{t.demo.slashTitle}</span>
+                <span>{t.demo.slashHint}</span>
+              </p>
+              {t.demo.slashRows.map(([command, desc]) => (
+                <p className="slash-slip-row" key={command}>
+                  <code>{command}</code>
+                  <span>{desc}</span>
+                </p>
+              ))}
+            </div>
+          </aside>
         </div>
       </section>
 
-      <section className="stats-band" aria-label={h.statsAria}>
+      <section className="stats" aria-label={h.stats.aria}>
         <div className="wrap">
-          <div className="stats-strip">
-            <div className="stat">
-              <span className="stat-number"><TickerNumber value={overview?.servers.length ?? null} /></span>
-              <span className="stat-label">{h.statServers}</span>
+          <dl className="stats-row">
+            <div className="stat-cell">
+              <dt>{h.stats.servers}</dt>
+              <dd>
+                <TickerNumber value={overview?.servers.length ?? null} />
+              </dd>
             </div>
-            <div className="stat">
-              <span className="stat-number"><TickerNumber value={overview?.users ?? null} /></span>
-              <span className="stat-label">{h.statUsers}</span>
+            <div className="stat-cell">
+              <dt>{h.stats.users}</dt>
+              <dd>
+                <TickerNumber value={overview?.users ?? null} />
+              </dd>
             </div>
-            <div className="stat">
-              <span className="stat-number"><TickerNumber value={overview?.total ?? null} /></span>
-              <span className="stat-label">{h.statMessages}</span>
+            <div className="stat-cell">
+              <dt>{h.stats.messages}</dt>
+              <dd>
+                <TickerNumber value={overview?.total ?? null} />
+              </dd>
             </div>
-            <div className="stat">
-              <span className="stat-number">{fmt.uptime(service?.uptime, lang)}</span>
-              <span className="stat-label">{h.statOnline}</span>
+            <div className="stat-cell">
+              <dt>{h.stats.uptime}</dt>
+              <dd className="stat-text">{fmt.uptime(service?.uptime, lang)}</dd>
             </div>
-          </div>
-          <p className="stats-note">{h.statsNote}</p>
+          </dl>
+          <p className="stats-note">{h.stats.note}</p>
         </div>
       </section>
 
-      <section id="tentang" className="band">
+      <section id="about" className="band band-paper" aria-labelledby="about-title">
         <div className="wrap about-grid">
-          <div className="about-intro">
-            <h2>{h.about.title}</h2>
-            <p className="section-deck">{h.about.deck}</p>
-            <p className="about-lead">{h.about.lead}</p>
-          </div>
-          <div className="about-copy">
+          <div className="about-lead" data-reveal>
+            <h2 id="about-title">{h.about.title}</h2>
+            <p className="lead-deck">{h.about.deck}</p>
             {h.about.body.map((paragraph, index) => (
-              <p key={index}><Rich text={paragraph} /></p>
+              <p className="about-paragraph" key={index}>
+                <Rich text={paragraph} />
+              </p>
             ))}
-            <div className="who">
-              <p className="who-label">{h.about.whoLabel}</p>
-              <ul className="who-list">
-                {h.about.who.map(([title, body]) => (
-                  <li key={title}>
-                    <strong>{title}</strong>
-                    <span>{body}</span>
+          </div>
+          <aside className="about-fit" data-reveal>
+            <h3>{h.about.fitTitle}</h3>
+            <ul>
+              {h.about.fit.map(([title, body]) => (
+                <li key={title}>
+                  <strong>{title}</strong>
+                  <span>{body}</span>
+                </li>
+              ))}
+            </ul>
+          </aside>
+        </div>
+      </section>
+
+      <section id="features" className="band band-ink" aria-labelledby="features-title">
+        <div className="wrap">
+          <header className="band-head" data-reveal>
+            <h2 id="features-title">{h.features.title}</h2>
+            <p>{h.features.deck}</p>
+          </header>
+          <ul className="contents-list">
+            {h.features.items.map(([title, desc], index) => (
+              <li className={`contents-row${index % 2 ? " is-offset" : ""}`} key={title} data-reveal>
+                <h3>{title}</h3>
+                <p>
+                  <Rich text={desc} />
+                </p>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+
+      <section id="commands" className="band band-paper" aria-labelledby="commands-title">
+        <div className="wrap command-grid">
+          <div className="command-side" data-reveal>
+            <h2 id="commands-title">{h.commands.title}</h2>
+            <p>{h.commands.deck}</p>
+            <label className="command-search">
+              <span className="sr-only">{h.commands.searchLabel}</span>
+              <input
+                type="search"
+                value={query}
+                onChange={(event) => setQuery(event.target.value)}
+                placeholder={h.commands.searchPlaceholder}
+                autoComplete="off"
+              />
+            </label>
+            <p className="command-count" role="status" aria-live="polite">
+              {h.commands.countNote.replace("{n}", String(filtered.length)).replace("{total}", String(rows.length))}
+            </p>
+          </div>
+
+          <div className="command-board" data-reveal>
+            {filtered.length ? (
+              <ul className="command-list">
+                {filtered.map(([command, desc]) => (
+                  <li className="command-row" key={command}>
+                    <code>{command}</code>
+                    <span>{desc}</span>
                   </li>
                 ))}
               </ul>
-            </div>
+            ) : (
+              <p className="command-empty">{h.commands.noMatch}</p>
+            )}
           </div>
         </div>
       </section>
 
-      <section id="kemampuan" className="band band-light">
-        <div className="wrap">
-          <SectionHead title={h.features.title} deck={h.features.deck} />
-          <ol className="feature-list">
-            {h.features.items.map((feature, index) => (
-              <li className="feature-row" key={feature.title}>
-                <span className="feature-no">{String(index + 1).padStart(2, "0")}</span>
-                <h3>{feature.title}</h3>
-                <p>{feature.desc}</p>
-              </li>
-            ))}
-          </ol>
-        </div>
-      </section>
-
-      <section id="perintah" className="band">
-        <div className="wrap cmd-layout">
-          <div className="cmd-intro">
-            <SectionHead title={h.commands.title} deck={h.commands.deck} />
-          </div>
-          <div className="slash-panel">
-            <div className="slash-head">
-              <span>{h.commands.colCommand}</span>
-              <span>{h.commands.colUse}</span>
-            </div>
-            {h.commands.rows.map(([command, desc], index) => (
-              <div className={`slash-row${index === 0 ? " is-selected" : ""}`} key={command}>
-                <span className="slash-icon" aria-hidden="true">/</span>
-                <code>{command}</code>
-                <span className="slash-desc">{desc}</span>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      <section id="model" className="band" aria-label={h.models.aria}>
+      <section id="models" className="band band-tint" aria-label={h.models.aria}>
         <ModelList />
       </section>
 
-      <section id="pasang" className="band band-green">
+      <section id="install" className="band band-paper" aria-labelledby="install-title">
         <div className="wrap">
-          <SectionHead title={h.install.title} deck={h.install.deck} />
-          <ol className="steps">
-            {h.install.steps.map((step, index) => (
-              <li className="step" key={step.title}>
-                <span className="step-no">{index + 1}</span>
-                <h3>{step.title}</h3>
-                <p>{step.body}</p>
+          <header className="band-head" data-reveal>
+            <h2 id="install-title">{h.install.title}</h2>
+            <p>{h.install.deck}</p>
+          </header>
+          <ol className="steps-list">
+            {h.install.steps.map(([title, body], index) => (
+              <li className="step" key={title} data-reveal>
+                <span className="step-num" aria-hidden="true">
+                  {index + 1}
+                </span>
+                <div>
+                  <h3>{title}</h3>
+                  <p>{body}</p>
+                </div>
               </li>
             ))}
           </ol>
-          <p className="section-footnote">{h.install.footnote}</p>
+          <p className="install-note">{h.install.footnote}</p>
         </div>
       </section>
 
-      <section id="faq" className="band">
-        <div className="wrap faq-layout">
-          <div className="faq-intro">
-            <SectionHead title={h.faq.title} deck={h.faq.deck} />
+      <section id="faq" className="band band-tint" aria-labelledby="faq-title">
+        <div className="wrap faq-grid">
+          <div className="faq-side" data-reveal>
+            <h2 id="faq-title">{h.faq.title}</h2>
+            <p>{h.faq.deck}</p>
           </div>
-          <div className="faq">
+          <div className="faq-list" data-reveal>
             {h.faq.items.map(([question, answer]) => (
               <details key={question}>
                 <summary>
                   <span>{question}</span>
-                  <span className="faq-plus" aria-hidden="true">+</span>
+                  <span className="faq-mark" aria-hidden="true" />
                 </summary>
                 <p>{answer}</p>
               </details>
@@ -278,12 +298,13 @@ export function Home({ service }: { service: ServiceStatus | null }) {
         </div>
       </section>
 
-      <section id="ajak" className="band band-blurple">
-        <div className="wrap cta-inner">
-          <p className="cta-kicker">{h.closing.kicker}</p>
-          <h2>{h.closing.titleA} <em>{h.closing.titleEm}</em></h2>
-          <p className="cta-copy">{h.closing.copy}</p>
-          <a className="btn btn-white" href={INVITE_URL} rel="noopener noreferrer">{h.closing.cta}</a>
+      <section className="closing" aria-labelledby="closing-title">
+        <div className="wrap closing-inner" data-reveal>
+          <h2 id="closing-title">{h.closing.title}</h2>
+          <p>{h.closing.copy}</p>
+          <a className="btn btn-ink" href={INVITE_URL} rel="noopener noreferrer">
+            {h.closing.cta}
+          </a>
         </div>
       </section>
     </main>

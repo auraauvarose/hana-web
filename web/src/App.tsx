@@ -8,9 +8,9 @@ import { Log } from "./components/Log";
 
 function initialLang(): Lang {
   try {
-    return localStorage.getItem("hana-lang") === "en" ? "en" : "id";
+    return localStorage.getItem("hana-lang") === "id" ? "id" : "en";
   } catch {
-    return "id";
+    return "en";
   }
 }
 

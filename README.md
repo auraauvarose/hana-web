@@ -7,14 +7,14 @@ Situs profil dan dasbor log untuk **Hana**, bot AI Discord ([hana-bot](https://g
 
 Halaman utama berisi penjelasan bot, kemampuan, daftar slash command, cara memasang, FAQ, dan statistik langsung. Halaman **admin** menampilkan keluaran `journalctl` layanan bot dan riwayat percakapan; isinya tidak bisa dibuka tanpa sandi admin.
 
-Frontend ditulis dengan **TypeScript + React + Vite**; backend tetap Python stdlib. Tampilan memakai gaya Discord-native: tema gelap lebih dulu, aksen blurple, kartu rounded, dan mockup jendela Discord di hero — dengan tema terang, dwibahasa, dan animasi reveal saat scroll.
+Frontend ditulis dengan **TypeScript + React + Vite**; backend tetap Python stdlib. Tampilan memakai arah **riso zine**: kertas krem, tinta navy, aksen pink, halftone, dan tipografi Fraunces, dengan tema terang lebih dulu, tema gelap, dwibahasa (Inggris default), dan animasi reveal saat scroll. Lihat `DESIGN.md` dan `PRODUCT.md`.
 
 ## Isi
 
 - Profil Hana + avatar dan status online dari Discord API.
 - Statistik server, pengguna, pesan tercatat, dan lama online.
 - Panduan pemasangan dan daftar perintah.
-- Fitur musik di voice channel: `/join`, `/play`, `/skip`, `/stop`, `/leave`; sumber YouTube (cosmicx), SoundCloud, Spotify, dan tautan radio, dengan antrean dan cadangan otomatis. Sumber bisa dikunci per server lewat `/sumber-music` (otomatis atau manual).
+- Fitur musik di voice channel: `/join`, `/play`, `/skip`, `/stop`, `/leave`; sumber YouTube (cosmicx), SoundCloud, Spotify, dan tautan radio, dengan antrean dan cadangan otomatis. Sumber bisa dikunci per server lewat `/music-source` (otomatis atau manual).
 - Panel pengaturan server `/setup` (izin Kelola Server): kanal & jam sapaan pagi/malam, model AI, kepribadian, dan mesin suara. Sapaan harian disimpan per server dan per kanal.
 - Menu admin ber-sandi: konsol layanan (filter tingkat, pencarian, auto-refresh) dan riwayat percakapan.
 - API `/api/logs` dan `/api/chat` hanya bisa diakses dengan cookie sesi admin; halaman publik tidak memuat isi log.

@@ -6,8 +6,8 @@ import { INVITE_URL } from "../lib/api";
 import { Icon } from "./ui";
 
 const LANGS: { code: Lang; name: string; label: string }[] = [
-  { code: "id", name: "Bahasa Indonesia", label: "ID" },
   { code: "en", name: "English", label: "EN" },
+  { code: "id", name: "Bahasa Indonesia", label: "ID" },
 ];
 
 function Status({ service }: { service: ServiceStatus | null }) {
@@ -16,7 +16,7 @@ function Status({ service }: { service: ServiceStatus | null }) {
   const state = !service ? "checking" : service.online ? "online" : "offline";
   return (
     <span className={`status status-${state}`} aria-live="polite">
-      <span className="status-dot" />
+      <span className="status-dot" aria-hidden="true" />
       <span>{label}</span>
     </span>
   );
@@ -61,7 +61,6 @@ function LangSelect() {
 
       {open ? (
         <div className="lang-menu" role="listbox" aria-label={t.langLabel}>
-          <p className="lang-menu-title">{t.langLabel}</p>
           {LANGS.map((item) => {
             const active = item.code === lang;
             return (
@@ -119,12 +118,14 @@ export function Layout({
   const { t } = useI18n();
   return (
     <>
-      <div className="scroll-progress" aria-hidden="true" />
+      <a className="skip-link" href="#main">
+        {t.layout.skip}
+      </a>
 
       <header className="site-header">
         <div className="header-inner">
-          <a className="brand" href="/" aria-label={t.layout.railHomeAria}>
-            HANA
+          <a className="brand" href="/" aria-label={t.layout.homeAria}>
+            Hana
           </a>
 
           <nav className="nav" aria-label={t.layout.navAria}>
@@ -139,7 +140,9 @@ export function Layout({
             <Status service={service} />
             <LangSelect />
             <ThemeButton theme={theme} onToggle={onToggle} />
-            <a className="btn btn-blurple btn-sm" href={INVITE_URL}>{t.layout.inviteMini}</a>
+            <a className="btn btn-pink btn-sm" href={INVITE_URL} rel="noopener noreferrer">
+              {t.layout.inviteMini}
+            </a>
           </div>
         </div>
       </header>
@@ -149,13 +152,15 @@ export function Layout({
       <footer className="site-footer">
         <div className="footer-inner">
           <div className="footer-brand">
-            <span className="footer-mark">HANA</span>
+            <span className="footer-mark">Hana</span>
             <span>{t.layout.footerTagline}</span>
           </div>
           <div className="footer-links">
-            <a href="/#tentang">{t.layout.footerAbout}</a>
-            <a href="/#perintah">{t.layout.footerCommands}</a>
-            <a href="https://github.com/auraauvarose/hana-web" rel="noopener noreferrer">GitHub</a>
+            <a href="/#about">{t.layout.footerAbout}</a>
+            <a href="/#commands">{t.layout.footerCommands}</a>
+            <a href="https://github.com/auraauvarose/hana-web" rel="noopener noreferrer">
+              GitHub
+            </a>
           </div>
           <span className="footer-note">{t.layout.footerNote}</span>
         </div>

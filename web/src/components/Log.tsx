@@ -154,7 +154,7 @@ export function Log({ service }: { service: ServiceStatus | null }) {
 
   if (admin === null) {
     return (
-      <main className="log-page">
+      <main id="main" className="log-page">
         <div className="wrap">
           <p className="log-empty">{L.checkingSession}</p>
         </div>
@@ -175,7 +175,7 @@ export function Log({ service }: { service: ServiceStatus | null }) {
   }
 
   return (
-    <main className="log-page">
+    <main id="main" className="log-page">
       <div className="wrap">
         <section className="log-head" aria-labelledby="log-title">
           <div className="log-head-copy">
@@ -349,7 +349,7 @@ function AdminGate({
   const { t } = useI18n();
   const L = t.log;
   return (
-    <main className="log-page admin-gate">
+    <main id="main" className="log-page admin-gate">
       <div className="wrap gate-inner">
         <p className="log-kicker">{L.gateKicker}</p>
         <h1 id="admin-title">{L.titleA} {L.titleEm}</h1>
@@ -367,7 +367,7 @@ function AdminGate({
               autoFocus
               required
             />
-            <button className="btn btn-blurple" type="submit" disabled={busy}>
+            <button className="btn btn-pink" type="submit" disabled={busy}>
               {busy ? L.checking : L.submit}
             </button>
           </div>
