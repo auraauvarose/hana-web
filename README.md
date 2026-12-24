@@ -15,7 +15,7 @@ Frontend ditulis dengan **TypeScript + React + Vite**; backend tetap Python stdl
 - Statistik server, pengguna, pesan tercatat, dan lama online.
 - Panduan pemasangan dan daftar perintah.
 - Fitur musik di voice channel: `/join`, `/play`, `/skip`, `/stop`, `/leave`; sumber YouTube (cosmicx), SoundCloud, Spotify, dan tautan radio, dengan antrean dan cadangan otomatis. Sumber bisa dikunci per server lewat `/music-source` (otomatis atau manual).
-- Panel pengaturan server `/setup` (izin Kelola Server): kanal & jam sapaan pagi/malam, model AI, kepribadian, dan mesin suara. Sapaan harian disimpan per server dan per kanal.
+- Panel pengaturan server `/setup` (izin Kelola Server): kanal & jam sapaan pagi/malam, model AI, kepribadian, dan mesin suara. Sapaan harian disimpan per server dan per kanal. Bahasa balasan (Indonesia/English) dipilih per server lewat `/chat-bahasa`.
 - Menu admin ber-sandi: konsol layanan (filter tingkat, pencarian, auto-refresh) dan riwayat percakapan.
 - API `/api/logs` dan `/api/chat` hanya bisa diakses dengan cookie sesi admin; halaman publik tidak memuat isi log.
 - Tema light & gelap dengan toggle (pilihan tersimpan di browser), transisi warna yang halus, animasi scroll penuh; menghormati `prefers-reduced-motion`.
