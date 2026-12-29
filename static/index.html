@@ -1,26 +1,107 @@
-<!doctype html>
-<html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Hana, Discord AI bot</title>
-    <meta name="description" content="Hana, a Discord AI bot for your server: chat, read images and documents, draw, search the web, and reply with voice." />
-    <meta name="theme-color" content="#F7F1E3" />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght,SOFT,WONK@9..144,400..900,0..100,0..1&family=Instrument+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
-    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-    <script>
-      (() => {
-        try {
-          document.documentElement.dataset.theme = localStorage.getItem("hana-theme") === "dark" ? "dark" : "light";
-        } catch (_) {}
-      })();
-    </script>
-    <script type="module" crossorigin src="/assets/main-DCfKIQ94.js"></script>
-    <link rel="stylesheet" crossorigin href="/assets/main-CR2s6nOh.css">
-  </head>
-  <body>
-    <div id="root" data-page="home"></div>
-  </body>
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title data-i18n="meta.title">Hana · Bot Discord AI yang nemenin servermu</title>
+<meta name="description" content="Hana, bot Discord AI self-hosted buat server kecil: ngobrol, baca gambar, gambar, musik di voice channel, dan suara. Jalan sendiri dari repo hana-bot.">
+<meta property="og:title" content="Hana · Bot Discord AI">
+<meta property="og:description" content="Bot Discord AI self-hosted buat server kecil: ngobrol, gambar, musik, suara.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Hana">
+<meta name="theme-color" content="#f6d8e2">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","name":"Hana","inLanguage":"id"},{"@type":"SoftwareApplication","name":"Hana","applicationCategory":"BotApplication","operatingSystem":"Discord","isAccessibleForFree":true,"description":"Hana, bot Discord AI self-hosted buat server kecil: ngobrol, baca gambar dan dokumen, gambar, musik di voice channel, dan voice note.","sameAs":["https://github.com/auraauvarose/hana-bot","https://github.com/auraauvarose/hana-web"]}]}</script>
+<meta name="robots" content="max-image-preview:large,max-snippet:-1">
+<meta name="twitter:card" content="summary_large_image">
+<script>(function(){var t;try{t=new URLSearchParams(location.search).get("theme")||localStorage.getItem("lights")}catch(e){}t=t||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");document.documentElement.dataset.theme=t})();</script>
+<link rel="icon" href="/favicon.svg?v=2" type="image/svg+xml">
+<link rel="icon" href="/favicon.ico?v=2" sizes="any">
+<link rel="apple-touch-icon" href="/apple-touch-icon-180.png?v=2">
+<link rel="manifest" href="/site.webmanifest?v=2">
+<link rel="preload" href="/fonts/dela-gothic-one.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/schibsted-grotesk.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/site.css?v=hana2">
+<link rel="stylesheet" href="/still.css">
+<script type="module" src="/app.js?v=hana2"></script>
+</head>
+<body>
+<a class="skip" href="#main" data-i18n="skip">Lewati ke isi</a>
+<header class="top"><a class="home" href="/"><svg viewBox="0 0 64 64" aria-hidden="true"><rect x="3" y="3" width="58" height="58" rx="6" fill="none" stroke="currentColor" stroke-width="5"/><path d="M19 48V17h7v11.5h12V17h7v31h-7V35.5H26V48z" fill="currentColor"/></svg><span>Hana</span></a><nav aria-label="Utama" data-i18n-aria="nav.label"><a href="#chat" data-i18n="nav.chat">Chat</a><a href="#gambar" data-i18n="nav.gambar">Gambar</a><a href="#perintah" data-i18n="nav.perintah">Perintah</a><a href="#kemampuan" data-i18n="nav.kemampuan">Kemampuan</a></nav><button class="lights" type="button">Lights off</button><button class="lang" id="lang" type="button" aria-label="Ganti bahasa">EN</button></header>
+<main id="main">
+<section class="floor f0" id="top" aria-labelledby="h-top">
+  <div class="words"><h1 id="h-top" data-i18n-html="hero.h1">Halo, <span>aku</span> <span>Hana.</span></h1>
+    <p class="lead" data-i18n="hero.lead">Bot Discord AI buat server kecil yang rame.</p>
+    <p class="act"><a class="go" href="https://github.com/auraauvarose/hana-bot" data-i18n="hero.cta">Lihat di GitHub</a></p></div>
+  <div class="stage" data-floor="0"></div>
+  <button class="reach" type="button" data-act="pet" data-i18n="hero.pet">Elus Hana</button>
+</section>
+
+<section class="floor f1" id="chat" aria-labelledby="h-chat">
+  <div class="words"><h2 id="h-chat" data-i18n="chat.h">Chat</h2>
+    <p data-i18n="chat.p1">Ngobrol sama Hana lewat mention atau /ask. Ikut konteks channel, baca gambar dan dokumen, dan cari di web dulu sebelum jawab.</p>
+    <p data-i18n="chat.p2">Bahasa balasan ikut server: Indonesia atau English lewat /chat-bahasa.</p>
+    <p class="big" data-i18n-html="chat.p3"><b>3</b> kepribadian: tsundere, yandere, deredere.</p>
+    <p class="fine" data-i18n="chat.p4">Diganti per server lewat /personality.</p>
+    <p class="act"><a class="go" href="https://github.com/auraauvarose/hana-bot" data-i18n="chat.cta1">Repo hana-bot</a> <a href="#perintah" data-i18n="chat.cta2">Lihat perintah</a></p></div>
+  <div class="stage" data-floor="1"></div>
+</section>
+
+<section class="floor f2" id="gambar" aria-labelledby="h-gambar">
+  <div class="words"><h2 id="h-gambar" data-i18n="draw.h">Gambar</h2>
+    <p data-i18n="draw.p1">Minta gambar lewat /draw. Hana juga bisa bikinin video pendek dan ngedit atau bikin dokumen.</p>
+    <p data-i18n="draw.p2">Model gambar bisa diganti per server lewat /model-image.</p>
+    <p class="act"><a class="go" href="#perintah" data-i18n="draw.cta">Lihat perintah</a></p></div>
+  <div class="stage" data-floor="2"></div>
+  <button class="reach" type="button" data-act="block" data-i18n="draw.block">Susun blok</button>
+</section>
+
+<section class="floor f3" id="perintah" aria-labelledby="h-perintah">
+  <div class="words"><h2 id="h-perintah" data-i18n="cmd.h">Perintah</h2>
+    <ol class="steps"><li><b data-i18n="cmd.s1">Suara</b><ul><li data-ball="9">/type-voice</li><li data-ball="10">/personality</li><li data-ball="11">/model</li><li data-ball="12">/stop-voice</li></ul></li><li><b data-i18n="cmd.s2">Gambar</b><ul><li data-ball="8">/draw</li></ul></li><li><b data-i18n="cmd.s3">Musik</b><ul><li data-ball="4">/play</li><li data-ball="5">/join</li><li data-ball="6">/skip</li><li data-ball="7">/music-source</li></ul></li><li><b data-i18n="cmd.s4">Chat</b><ul><li data-ball="1">/ask</li><li data-ball="2">/chat-bahasa</li><li data-ball="3" data-i18n="cmd.read">baca gambar</li></ul></li><li><b data-i18n="cmd.s5">Mulai</b><ul><li data-ball="0">/setup</li></ul></li></ol>
+    <p class="act"><a class="go" href="https://github.com/auraauvarose/hana-bot#readme" data-i18n="cmd.cta">Semua perintah</a></p></div>
+  <div class="stage" data-floor="3"></div>
+</section>
+
+<section class="floor f4" id="kemampuan" aria-labelledby="h-kemampuan">
+  <div class="words"><h2 id="h-kemampuan" data-i18n="feat.h">Kemampuan</h2>
+    <p data-i18n="feat.p">Satu bot buat empat hal: ngobrol, musik, gambar, dan suara.</p>
+    <ul class="people">
+      <li><a href="#chat" data-tag="0">Chat</a> <span data-i18n="feat.0">ngobrol, baca gambar dan dokumen</span></li>
+      <li><a href="#perintah" data-tag="1" data-i18n="feat.1a">Musik</a> <span data-i18n="feat.1">putar lagu di voice channel</span></li>
+      <li><a href="#gambar" data-tag="2" data-i18n="feat.2a">Gambar</a> <span data-i18n="feat.2">bikin gambar dan video pendek</span></li>
+      <li><a href="#perintah" data-tag="3" data-i18n="feat.3a">Suara</a> <span data-i18n="feat.3">balas pakai voice note</span></li>
+    </ul>
+    <p class="act"><a class="go" href="https://github.com/auraauvarose/hana-bot" data-i18n="feat.cta">Cara pasang</a></p></div>
+  <div class="stage" data-floor="4"></div>
+</section>
+
+<section class="floor f5" id="kabar" aria-labelledby="h-kabar">
+  <div class="words"><h2 id="h-kabar" data-i18n="news.h">Kabar</h2>
+    <ul class="posts">
+      <li><a href="#perintah" data-i18n="news.1">Panel /setup: atur kanal sapaan, model, kepribadian, suara</a></li>
+      <li><a href="#perintah" data-i18n="news.2">Musik: YouTube, SoundCloud, Spotify, dan tautan radio</a></li>
+      <li><a href="#kemampuan" data-i18n="news.3">Halaman admin buat lihat log dan riwayat percakapan</a></li>
+    </ul>
+    <p class="act"><a class="go" href="https://github.com/auraauvarose/hana-bot" data-i18n="news.cta">Buka repo</a></p></div>
+  <div class="stage" data-floor="5"></div>
+</section>
+</main>
+<footer class="foot">
+    <div>
+      <svg viewBox="0 0 64 64" aria-hidden="true"><rect x="3" y="3" width="58" height="58" rx="6" fill="none" stroke="currentColor" stroke-width="5"/><path d="M19 48V17h7v11.5h12V17h7v31h-7V35.5H26V48z" fill="currentColor"/></svg>
+      <p data-i18n="foot.p">Bot Discord AI self-hosted buat server kecil. Ngobrol, gambar, musik, suara — semua dari satu repo.</p>
+      <p class="fine" data-i18n="foot.fine">Dijalankan di VPS sendiri</p>
+    </div>
+    <div><p class="fh" data-i18n="foot.h1">Jelajah</p><ul><li><a href="#top">Hana</a></li><li><a href="#chat">Chat</a></li><li><a href="#gambar" data-i18n="nav.gambar">Gambar</a></li><li><a href="#perintah" data-i18n="nav.perintah">Perintah</a></li><li><a href="#kemampuan" data-i18n="nav.kemampuan">Kemampuan</a></li><li><a href="#kabar" data-i18n="news.h">Kabar</a></li></ul></div>
+    <div><p class="fh" data-i18n="foot.h2">Bot</p><ul><li><a href="https://github.com/auraauvarose/hana-bot" data-i18n="foot.b1">hana-bot di GitHub</a></li><li><a href="https://github.com/auraauvarose/hana-web" data-i18n="foot.b2">hana-web di GitHub</a></li><li><a href="#perintah">/setup</a></li><li><a href="#perintah">/ask</a></li><li><a href="#perintah">/draw</a></li><li><a href="#perintah">/play</a></li></ul></div>
+    <div><p class="fh" data-i18n="foot.h3">Lain</p><ul><li><a href="https://mcserver.auraauvarose.my.id">mcserver-web</a></li><li><a href="/admin" data-i18n="foot.admin">Admin &amp; log</a></li><li><a href="https://github.com/auraauvarose/hana-bot#readme" data-i18n="foot.b3">README hana-bot</a></li><li><a href="https://github.com/auraauvarose/hana-web" data-i18n="foot.b4">Repo hana-web</a></li></ul></div>
+    <div><p class="fh" data-i18n="foot.h4">Kontak</p><ul><li><a href="https://github.com/auraauvarose">GitHub auraauvarose</a></li><li><a href="https://github.com/auraauvarose/hana-bot/issues" data-i18n="foot.bug">Lapor bug</a></li></ul></div>
+    <div class="foot-fine"><span>© <span data-year>2026</span> <span data-i18n="foot.copy">Hana. Bot pribadi buat server Discord.</span></span><span data-i18n="foot.disc">Tidak berafiliasi dengan Discord Inc.</span></div>
+  </footer>
+<div class="unit" aria-hidden="true"></div>
+<div class="tower-wrap" aria-hidden="true"><div class="tower-box"><canvas class="tower"></canvas></div></div>
+<template data-print><p data-i18n="print.1">Hana bot Discord buat server kecil: ngobrol lewat mention atau /ask, ikut konteks channel, baca gambar dan dokumen, dan cari di web sebelum jawab.</p><p data-i18n="print.2">Gambar dan video lewat /draw, plus bikin atau ngedit dokumen. Balasan pakai voice note dengan mesin suara per user lewat /type-voice dan /stop-voice.</p><p data-i18n="print.3">Musik di voice channel: /join, /play, /skip, /stop, /leave. Sumber bisa YouTube, SoundCloud, Spotify, atau tautan radio, dan bisa dikunci per server lewat /music-source.</p><p data-i18n="print.4">Atur semuanya dari satu panel /setup: kanal dan jam sapaan, model AI, kepribadian, dan mesin suara. Bahasa balasan lewat /chat-bahasa. Jalan sendiri dari repo hana-bot.</p></template>
+<script src="/visit.js" defer></script>
+<script src="/i18n.js"></script>
+</body>
 </html>

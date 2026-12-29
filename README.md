@@ -154,4 +154,4 @@ sudo systemctl enable --now hana-web
 
 Cloudflare Tunnel (`cloudflared`) mengarahkan `hana.auraauvarose.my.id` ke `http://localhost:80`; konfigurasi tunnel dan kredensialnya tidak disimpan di repo ini.
 
-> Catatan: `app.py` menyajikan aset statis dari root. Jangan mengedit `static/` langsung — ubah `web/src` lalu build ulang. Aset Vite memakai nama ber-hash, jadi cache Cloudflare tidak perlu dibersihkan setiap deploy.
+> Catatan: halaman utama (`/`) sekarang situs statis 3D di `static/` (`index.html`, `app.js`, `site.css`, `still.css`, `i18n.js`, `visit.js`, `img/`, `fonts/`) — edit langsung file itu, tanpa build. Halaman `/admin` masih memakai build Vite lama (`static/log.html` + `static/assets/`); `web/` hanya sumber untuk admin tersebut.

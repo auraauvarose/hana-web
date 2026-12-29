@@ -161,8 +161,8 @@ class HanaSiteTest(unittest.TestCase):
         status, body = self.get("/")
         self.assertEqual(status, 200)
         self.assertIn("Hana", body)
-        self.assertIn('id="root"', body)
-        self.assertIn("/assets/", body)
+        self.assertIn("/app.js", body)
+        self.assertIn('class="tower"', body)
         for path in ("/log", "/admin"):
             status, body = self.get(path)
             self.assertEqual(status, 200)

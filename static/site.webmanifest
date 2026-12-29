@@ -1,0 +1,16 @@
+{
+ "name": "Hana",
+ "short_name": "Hana",
+ "description": "Bot Discord AI self-hosted buat server kecil.",
+ "start_url": "/",
+ "display": "standalone",
+ "background_color": "#f6d8e2",
+ "theme_color": "#f6d8e2",
+ "icons": [
+  {
+   "src": "/android-chrome-512.png",
+   "sizes": "512x512",
+   "type": "image/png"
+  }
+ ]
+}

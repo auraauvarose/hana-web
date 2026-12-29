@@ -42,6 +42,8 @@ MIME = {
     ".gif": "image/gif",
     ".ico": "image/x-icon",
     ".woff2": "font/woff2",
+    ".webp": "image/webp",
+    ".webmanifest": "application/manifest+json",
 }
 
 
@@ -643,7 +645,7 @@ class Handler(BaseHTTPRequestHandler):
         if not file.is_file():
             return self.send_body(b"not found", "text/plain; charset=utf-8", 404)
         ctype = MIME.get(file.suffix.lower(), "application/octet-stream")
-        cache = "public, max-age=86400" if file.suffix in (".png", ".jpg", ".gif", ".svg", ".ico", ".woff2") else "no-cache"
+        cache = "public, max-age=86400" if file.suffix in (".png", ".jpg", ".jpeg", ".gif", ".webp", ".svg", ".ico", ".woff2") else "no-cache"
         self.send_body(file.read_bytes(), ctype, cache=cache)
 
 
