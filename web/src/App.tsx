@@ -19,7 +19,7 @@ export default function App({ page }: { page: Page }) {
   const service = useService();
   const [lang, setLang] = useState<Lang>(initialLang);
   const t = CONTENT[lang];
-  useReveal();
+  useReveal(lang);
   useParallax();
   useScrollProgress();
   useVisit();

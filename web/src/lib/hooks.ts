@@ -51,7 +51,7 @@ export function useService() {
   return service;
 }
 
-export function useReveal() {
+export function useReveal(dep?: unknown) {
   useEffect(() => {
     const nodes = [...document.querySelectorAll<HTMLElement>("[data-reveal]")];
     if (!nodes.length) return;
@@ -103,7 +103,7 @@ export function useReveal() {
       window.clearTimeout(fallback);
       io.disconnect();
     };
-  }, []);
+  }, [dep]);
 }
 
 export function useScrollProgress() {
