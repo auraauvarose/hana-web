@@ -154,4 +154,4 @@ sudo systemctl enable --now hana-web
 
 Cloudflare Tunnel (`cloudflared`) mengarahkan `hana.auraauvarose.my.id` ke `http://localhost:80`; konfigurasi tunnel dan kredensialnya tidak disimpan di repo ini.
 
-> Catatan: halaman utama (`/`) sekarang situs statis 3D di `static/` (`index.html`, `app.js`, `site.css`, `still.css`, `i18n.js`, `visit.js`, `img/`, `fonts/`) — edit langsung file itu, tanpa build. Halaman `/admin` masih memakai build Vite lama (`static/log.html` + `static/assets/`); `web/` hanya sumber untuk admin tersebut.
+> Catatan: semua halaman sekarang statis, tanpa build — `/` di `static/` (`index.html`, `app.js`, `site.css`, `still.css`, `i18n.js`, `visit.js`, `img/`, `fonts/`) dan `/admin` (`log.html`, `admin.css`, `admin.js`). Edit langsung file-file itu. Folder `web/` adalah sumber React desain lama dan tidak dipakai lagi.
