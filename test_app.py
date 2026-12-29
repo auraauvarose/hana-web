@@ -166,7 +166,7 @@ class HanaSiteTest(unittest.TestCase):
         for path in ("/log", "/admin"):
             status, body = self.get(path)
             self.assertEqual(status, 200)
-            self.assertIn('id="root"', body)
+            self.assertIn("admin.js", body)
 
 
 if __name__ == "__main__":

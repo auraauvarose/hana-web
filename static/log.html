@@ -1,26 +1,87 @@
-<!doctype html>
-<html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Logs &amp; activity, Hana</title>
-    <meta name="description" content="Hana service output and stored conversations, admin only." />
-    <meta name="theme-color" content="#F7F1E3" />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght,SOFT,WONK@9..144,400..900,0..100,0..1&family=Instrument+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
-    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-    <script>
-      (() => {
-        try {
-          document.documentElement.dataset.theme = localStorage.getItem("hana-theme") === "dark" ? "dark" : "light";
-        } catch (_) {}
-      })();
-    </script>
-    <script type="module" crossorigin src="/assets/main-BgKsAIlv.js"></script>
-    <link rel="stylesheet" crossorigin href="/assets/main-CR2s6nOh.css">
-  </head>
-  <body>
-    <div id="root" data-page="log"></div>
-  </body>
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Admin · Hana</title>
+<meta name="description" content="Konsol layanan dan riwayat percakapan Hana. Khusus admin.">
+<meta name="theme-color" content="#f6d8e2">
+<meta name="robots" content="noindex,nofollow">
+<script>(function(){var t;try{t=new URLSearchParams(location.search).get("theme")||localStorage.getItem("lights")}catch(e){}t=t||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");document.documentElement.dataset.theme=t})();</script>
+<link rel="icon" href="/favicon.svg?v=2" type="image/svg+xml">
+<link rel="icon" href="/favicon.ico?v=2" sizes="any">
+<link rel="preload" href="/fonts/dela-gothic-one.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/schibsted-grotesk.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/admin.css?v=hana1">
+<script src="/admin.js?v=hana1" defer></script>
+</head>
+<body>
+<header class="abar">
+  <a class="home" href="/"><svg viewBox="0 0 64 64" aria-hidden="true"><rect x="3" y="3" width="58" height="58" rx="6" fill="none" stroke="currentColor" stroke-width="5"/><path d="M19 48V17h7v11.5h12V17h7v31h-7V35.5H26V48z" fill="currentColor"/></svg><span>Hana</span></a>
+  <span class="atag">Admin</span>
+  <nav aria-label="Admin"><a href="/">Situs</a><button class="lights" type="button" id="lights">Lights off</button></nav>
+</header>
+
+<main id="app" class="app">
+  <section id="gate" class="gate" hidden>
+    <h1>Masuk</h1>
+    <p class="lead">Konsol layanan dan riwayat percakapan Hana. Hanya admin yang bisa lihat.</p>
+    <form id="login" autocomplete="off">
+      <label for="pw">Sandi admin</label>
+      <div class="row">
+        <input id="pw" name="password" type="password" required autofocus>
+        <button class="go" type="submit" id="signin">Masuk</button>
+      </div>
+      <p class="err" id="gate-err" role="alert"></p>
+    </form>
+  </section>
+
+  <section id="dash" hidden>
+    <div class="head">
+      <div>
+        <h1>Log &amp; percakapan.</h1>
+        <p class="lead">Konsol layanan Hana dan pesan yang lewat di bot. Read-only, refresh otomatis.</p>
+      </div>
+      <button class="ghost" type="button" id="signout">Keluar</button>
+    </div>
+
+    <dl class="stats" id="stats">
+      <div><dt>Layanan</dt><dd id="s-service">—</dd></div>
+      <div><dt>Online sejak</dt><dd id="s-uptime">—</dd></div>
+      <div><dt>Pesan tercatat</dt><dd id="s-total">—</dd></div>
+      <div><dt>Pengguna</dt><dd id="s-users">—</dd></div>
+    </dl>
+
+    <div class="tabs" role="tablist">
+      <button type="button" id="tab-console" class="tab on" role="tab" aria-selected="true">Konsol</button>
+      <button type="button" id="tab-chat" class="tab" role="tab" aria-selected="false">Percakapan</button>
+    </div>
+
+    <div id="pane-console" class="pane">
+      <div class="bar">
+        <input id="q-log" type="search" placeholder="Cari baris log…" aria-label="Cari baris log">
+        <div class="seg" role="group" aria-label="Level log">
+          <button type="button" data-lvl="all" class="on">Semua</button>
+          <button type="button" data-lvl="info">INFO</button>
+          <button type="button" data-lvl="warn">WARN</button>
+          <button type="button" data-lvl="error">ERROR</button>
+        </div>
+        <label class="auto"><input type="checkbox" id="auto" checked> Auto 5 dtk</label>
+        <button class="ghost" type="button" id="reload-log">Muat ulang</button>
+      </div>
+      <p class="meta" id="log-meta">—</p>
+      <ol class="lines" id="lines"></ol>
+    </div>
+
+    <div id="pane-chat" class="pane" hidden>
+      <div class="bar">
+        <input id="q-chat" type="search" placeholder="Cari pesan atau nama…" aria-label="Cari pesan">
+        <button class="ghost" type="button" id="reload-chat">Muat ulang</button>
+      </div>
+      <p class="meta" id="chat-meta">—</p>
+      <ol class="msgs" id="msgs"></ol>
+    </div>
+  </section>
+</main>
+</body>
 </html>
